@@ -1,0 +1,3740 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0A0A0A" />
+  <title>VeloCut — Video & Photo Editor</title>
+  <style>
+    /* ==========================================================================
+       VELOCUT DESIGN SYSTEM & RESET
+       Dark Theme: #0A0A0A background, #161616 cards, #8B5CF6 -> #EC4899 accent
+       ========================================================================== */
+    :root {
+      --bg: #0A0A0A;
+      --card: #161616;
+      --card-elevated: #1F1F23;
+      --border: #27272A;
+      --text: #FFFFFF;
+      --text-muted: #A1A1AA;
+      --accent-start: #8B5CF6;
+      --accent-end: #EC4899;
+      --gradient: linear-gradient(135deg, #8B5CF6 0%, #EC4899 100%);
+      --gradient-soft: linear-gradient(135deg, rgba(139,92,246,0.18) 0%, rgba(236,72,153,0.18) 100%);
+      --danger: #EF4444;
+      --success: #10B981;
+      --warning: #F59E0B;
+      --nav-height: 68px;
+      --radius: 16px;
+      --radius-sm: 10px;
+      --transition: 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      font-size: 15px;
+      line-height: 1.5;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+      transition: transform var(--transition), opacity var(--transition), background var(--transition), border-color var(--transition);
+    }
+
+    button:active:not(:disabled) {
+      transform: scale(0.96);
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* Custom Scrollbars */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #2E2E35;
+      border-radius: 99px;
+    }
+
+    /* ==========================================================================
+       APP SHELL & HEADER
+       ========================================================================== */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(10, 10, 10, 0.85);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.15rem;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--gradient);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 4px 16px rgba(236, 72, 153, 0.35);
+    }
+
+    .header-badge {
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .header-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--success);
+      box-shadow: 0 0 8px var(--success);
+    }
+
+    .main-container {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 16px 16px calc(var(--nav-height) + 28px);
+    }
+
+    /* ==========================================================================
+       SECTIONS & ANIMATIONS
+       ========================================================================== */
+    .view-section {
+      display: none;
+      animation: fadeSlideUp 0.28s ease forwards;
+    }
+
+    .view-section.active {
+      display: block;
+    }
+
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ==========================================================================
+       BUTTONS & CARDS
+       ========================================================================== */
+    .btn-gradient {
+      background: var(--gradient);
+      color: #fff;
+      font-weight: 700;
+      padding: 13px 22px;
+      border-radius: 14px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 6px 24px rgba(139, 92, 246, 0.35);
+    }
+
+    .btn-gradient:hover:not(:disabled) {
+      filter: brightness(1.08);
+    }
+
+    .btn-secondary {
+      background: var(--card-elevated);
+      color: #fff;
+      font-weight: 600;
+      padding: 11px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      border-color: #52525B;
+      background: #27272E;
+    }
+
+    .btn-sm {
+      padding: 7px 12px;
+      font-size: 0.82rem;
+      border-radius: 10px;
+    }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.14);
+      color: #FCA5A5;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.84rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+    }
+
+    /* ==========================================================================
+       GOOGLE ADSENSE PLACEHOLDERS
+       ========================================================================== */
+    .adsense-slot {
+      width: 100%;
+      min-height: 64px;
+      margin: 18px 0;
+      border-radius: 12px;
+      border: 1px dashed #2A2A32;
+      background: rgba(22, 22, 22, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #52525B;
+      font-size: 0.72rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    /* ==========================================================================
+       HOME SCREEN
+       ========================================================================== */
+    .hero {
+      position: relative;
+      overflow: hidden;
+      background: radial-gradient(circle at top right, rgba(236,72,153,0.18), transparent 45%),
+                  radial-gradient(circle at bottom left, rgba(139,92,246,0.2), transparent 50%),
+                  var(--card);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 36px 22px;
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .hero-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(139, 92, 246, 0.16);
+      border: 1px solid rgba(139, 92, 246, 0.35);
+      color: #DDD6FE;
+      margin-bottom: 16px;
+    }
+
+    .hero h1 {
+      font-size: clamp(1.9rem, 5vw, 3rem);
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      line-height: 1.12;
+      margin-bottom: 12px;
+    }
+
+    .hero h1 span {
+      background: var(--gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero p {
+      color: var(--text-muted);
+      max-width: 560px;
+      margin: 0 auto 26px;
+      font-size: 0.98rem;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: center;
+    }
+
+    .hero-btn-big {
+      min-width: 175px;
+      padding: 15px 26px;
+      font-size: 1rem;
+      border-radius: 16px;
+    }
+
+    .section-title {
+      font-size: 1.2rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin: 26px 0 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+    }
+
+    .feature-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      transition: transform var(--transition), border-color var(--transition);
+    }
+
+    .feature-card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(139, 92, 246, 0.45);
+    }
+
+    .feature-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: var(--gradient-soft);
+      display: grid;
+      place-items: center;
+      font-size: 1.35rem;
+      margin-bottom: 12px;
+    }
+
+    .feature-card h3 {
+      font-size: 1rem;
+      margin-bottom: 6px;
+    }
+
+    .feature-card p {
+      font-size: 0.86rem;
+      color: var(--text-muted);
+    }
+
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+    }
+
+    .step-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      position: relative;
+    }
+
+    .step-num {
+      width: 28px;
+      height: 28px;
+      border-radius: 99px;
+      background: var(--gradient);
+      font-weight: 800;
+      font-size: 0.85rem;
+      display: grid;
+      place-items: center;
+      margin-bottom: 10px;
+    }
+
+    .step-card h4 {
+      font-size: 0.96rem;
+      margin-bottom: 4px;
+    }
+
+    .step-card p {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    /* Footer & Legal Sections */
+    .app-footer {
+      margin-top: 34px;
+      padding-top: 22px;
+      border-top: 1px solid var(--border);
+      text-align: center;
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px 18px;
+      margin-bottom: 14px;
+    }
+
+    .footer-link {
+      color: var(--text-muted);
+      font-size: 0.86rem;
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 8px;
+    }
+
+    .footer-link:hover, .footer-link.active {
+      color: #fff;
+      background: var(--card);
+    }
+
+    .footer-copy {
+      font-size: 0.78rem;
+      color: #71717A;
+    }
+
+    .info-drawer {
+      margin-top: 16px;
+      text-align: left;
+      display: none;
+      animation: fadeSlideUp 0.2s ease;
+    }
+
+    .info-drawer.open {
+      display: block;
+    }
+
+    .info-drawer h3 {
+      margin-bottom: 8px;
+      font-size: 1.05rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .info-drawer p, .info-drawer li {
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      margin-bottom: 8px;
+    }
+
+    .info-drawer ul {
+      padding-left: 18px;
+    }
+
+    /* ==========================================================================
+       EDITOR WORKSPACE (PHOTO & VIDEO)
+       ========================================================================== */
+    .editor-topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .editor-title-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .editor-title-group h2 {
+      font-size: 1.18rem;
+      font-weight: 800;
+    }
+
+    .toolbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .canvas-stage {
+      position: relative;
+      background: #050507;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      min-height: 290px;
+      max-height: 54vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      margin-bottom: 14px;
+      touch-action: none;
+    }
+
+    .canvas-stage canvas {
+      max-width: 100%;
+      max-height: 52vh;
+      object-fit: contain;
+      display: block;
+      border-radius: 8px;
+    }
+
+    .empty-stage {
+      text-align: center;
+      padding: 36px 20px;
+    }
+
+    .empty-stage-icon {
+      width: 64px;
+      height: 64px;
+      margin: 0 auto 14px;
+      border-radius: 18px;
+      background: var(--gradient-soft);
+      display: grid;
+      place-items: center;
+      font-size: 1.8rem;
+    }
+
+    .empty-stage h3 {
+      font-size: 1.05rem;
+      margin-bottom: 6px;
+    }
+
+    .empty-stage p {
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      margin-bottom: 16px;
+    }
+
+    /* Crop Overlay Box */
+    .crop-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    .crop-overlay.active {
+      display: flex;
+      pointer-events: auto;
+    }
+
+    .crop-box {
+      position: absolute;
+      border: 2px solid #EC4899;
+      box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.55);
+      cursor: move;
+      touch-action: none;
+    }
+
+    .crop-handle {
+      position: absolute;
+      width: 16px;
+      height: 16px;
+      background: #fff;
+      border: 2px solid #8B5CF6;
+      border-radius: 50%;
+      right: -8px;
+      bottom: -8px;
+      cursor: nwse-resize;
+    }
+
+    /* Editor Sub-Tabs */
+    .subtabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 12px;
+      scrollbar-width: none;
+    }
+    .subtabs::-webkit-scrollbar { display: none; }
+
+    .subtab-btn {
+      flex: 0 0 auto;
+      padding: 9px 15px;
+      border-radius: 999px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 0.84rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .subtab-btn.active {
+      background: var(--gradient);
+      border-color: transparent;
+      color: #fff;
+    }
+
+    .panel-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+    }
+
+    .panel-content {
+      display: none;
+    }
+    .panel-content.active {
+      display: block;
+    }
+
+    /* Sliders */
+    .slider-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px 18px;
+    }
+
+    .slider-item label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.83rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: #E4E4E7;
+    }
+
+    .slider-item label span {
+      color: #EC4899;
+      font-variant-numeric: tabular-nums;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      background: #27272A;
+      border-radius: 99px;
+      outline: none;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--gradient);
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(236, 72, 153, 0.5);
+      border: 2px solid #fff;
+    }
+
+    /* Filter Strip */
+    .filter-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+      gap: 10px;
+      max-height: 280px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .filter-chip {
+      background: var(--card-elevated);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .filter-chip.active {
+      border-color: #EC4899;
+      background: rgba(236, 72, 153, 0.14);
+      color: #fff;
+    }
+
+    .filter-thumb {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      font-size: 1.2rem;
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.12);
+    }
+
+    /* Form Controls */
+    .form-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+      align-items: center;
+    }
+
+    .text-input, .select-input {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.88rem;
+      color: #fff;
+      outline: none;
+    }
+
+    .text-input:focus, .select-input:focus {
+      border-color: #8B5CF6;
+    }
+
+    .color-input {
+      width: 40px;
+      height: 38px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: none;
+      cursor: pointer;
+      padding: 2px;
+    }
+
+    /* Sticker Picker */
+    .sticker-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(46px, 1fr));
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .sticker-btn {
+      height: 46px;
+      border-radius: 10px;
+      background: var(--card-elevated);
+      border: 1px solid var(--border);
+      font-size: 1.4rem;
+      display: grid;
+      place-items: center;
+    }
+
+    .sticker-btn:hover {
+      border-color: #8B5CF6;
+      transform: scale(1.06);
+    }
+
+    /* Layer List */
+    .layer-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .layer-item {
+      background: var(--card-elevated);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.84rem;
+    }
+
+    /* ==========================================================================
+       VIDEO TIMELINE & CONTROLS
+       ========================================================================== */
+    .video-controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 14px;
+      margin-bottom: 12px;
+    }
+
+    .play-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--gradient);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .time-readout {
+      font-size: 0.8rem;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-muted);
+      min-width: 88px;
+    }
+
+    .timeline-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .timeline-track-visual {
+      position: relative;
+      height: 44px;
+      background: #0F0F12;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      margin: 10px 0;
+    }
+
+    .timeline-trim-range {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      background: linear-gradient(90deg, rgba(139,92,246,0.35), rgba(236,72,153,0.35));
+      border-left: 3px solid #8B5CF6;
+      border-right: 3px solid #EC4899;
+    }
+
+    .timeline-playhead {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: #FFFFFF;
+      box-shadow: 0 0 8px #fff;
+      pointer-events: none;
+    }
+
+    .speed-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .pill-btn {
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: var(--card-elevated);
+      border: 1px solid var(--border);
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .pill-btn.active {
+      background: var(--gradient);
+      border-color: transparent;
+      color: #fff;
+    }
+
+    /* ==========================================================================
+       EFFECTS LIBRARY (45 EFFECTS WITH LIVE PREVIEW THUMBNAILS)
+       ========================================================================== */
+    .effects-header-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .target-switch {
+      display: inline-flex;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 4px;
+      gap: 4px;
+    }
+
+    .target-switch button {
+      padding: 7px 14px;
+      border-radius: 9px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .target-switch button.active {
+      background: var(--gradient);
+      color: #fff;
+    }
+
+    .active-effect-bar {
+      background: var(--card);
+      border: 1px solid rgba(236, 72, 153, 0.4);
+      border-radius: 14px;
+      padding: 12px 16px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .effects-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
+      gap: 12px;
+    }
+
+    .effect-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      text-align: center;
+      position: relative;
+      transition: transform var(--transition), border-color var(--transition);
+    }
+
+    .effect-card:hover {
+      transform: translateY(-2px);
+      border-color: #52525B;
+    }
+
+    .effect-card.active {
+      border-color: #EC4899;
+      box-shadow: 0 0 0 1px #EC4899, 0 8px 20px rgba(236, 72, 153, 0.22);
+      background: rgba(139, 92, 246, 0.08);
+    }
+
+    .effect-preview-canvas {
+      width: 100%;
+      height: 76px;
+      border-radius: 10px;
+      background: #0F0F12;
+      display: block;
+    }
+
+    .effect-meta {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .effect-badge {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      font-size: 0.65rem;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: rgba(10, 10, 10, 0.78);
+      border: 1px solid rgba(255,255,255,0.15);
+      color: #E4E4E7;
+    }
+
+    /* ==========================================================================
+       EXPORT SCREEN
+       ========================================================================== */
+    .export-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 16px;
+    }
+
+    .progress-bar-wrap {
+      width: 100%;
+      height: 10px;
+      background: #27272A;
+      border-radius: 99px;
+      overflow: hidden;
+      margin: 12px 0;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--gradient);
+      transition: width 0.15s linear;
+    }
+
+    /* ==========================================================================
+       BOTTOM NAVIGATION BAR (MOBILE-FIRST)
+       ========================================================================== */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: var(--nav-height);
+      background: rgba(16, 16, 18, 0.92);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      z-index: 50;
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      color: var(--text-muted);
+      font-size: 0.7rem;
+      font-weight: 600;
+      position: relative;
+    }
+
+    .nav-item svg {
+      width: 22px;
+      height: 22px;
+      transition: transform var(--transition);
+    }
+
+    .nav-item.active {
+      color: #fff;
+    }
+
+    .nav-item.active svg {
+      stroke: url(#velograd);
+      transform: translateY(-2px);
+    }
+
+    .nav-item.active::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      width: 28px;
+      height: 3px;
+      border-radius: 0 0 4px 4px;
+      background: var(--gradient);
+    }
+
+    /* ==========================================================================
+       TOASTS & LOADING OVERLAY
+       ========================================================================== */
+    .toast-container {
+      position: fixed;
+      top: 68px;
+      right: 16px;
+      left: 16px;
+      max-width: 420px;
+      margin-left: auto;
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .toast {
+      pointer-events: auto;
+      background: var(--card-elevated);
+      border: 1px solid var(--border);
+      border-left: 4px solid #8B5CF6;
+      padding: 12px 16px;
+      border-radius: 12px;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.55);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.88rem;
+      font-weight: 500;
+      animation: fadeSlideUp 0.2s ease;
+    }
+
+    .toast.success { border-left-color: var(--success); }
+    .toast.error { border-left-color: var(--danger); }
+    .toast.warning { border-left-color: var(--warning); }
+
+    .loading-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 10, 10, 0.78);
+      backdrop-filter: blur(8px);
+      z-index: 120;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .loading-overlay.active {
+      display: flex;
+    }
+
+    .spinner {
+      width: 44px;
+      height: 44px;
+      border: 4px solid #27272A;
+      border-top-color: #EC4899;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <!-- Shared SVG Gradient Definition for Icons -->
+  <svg width="0" height="0" style="position:absolute">
+    <defs>
+      <linearGradient id="velograd" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#8B5CF6" />
+        <stop offset="100%" stop-color="#EC4899" />
+      </linearGradient>
+    </defs>
+  </svg>
+
+  <!-- Loading Overlay -->
+  <div id="loadingOverlay" class="loading-overlay" role="status" aria-live="polite">
+    <div class="spinner"></div>
+    <div id="loadingText" style="font-weight:700;font-size:0.95rem;">Processing...</div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <!-- Top Header -->
+  <header class="app-header">
+    <div class="brand">
+      <div class="brand-icon" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="5 3 19 12 5 21 5 3"></polygon>
+        </svg>
+      </div>
+      <span>VeloCut</span>
+    </div>
+    <div class="header-badge" title="All editing runs locally in your browser">
+      <span class="header-dot"></span>
+      100% On-Device
+    </div>
+  </header>
+
+  <main class="main-container">
+    <!-- ======================================================================
+         1. HOME SCREEN
+         ====================================================================== -->
+    <section id="view-home" class="view-section active">
+      <div class="hero">
+        <div class="hero-pill">✨ Private Browser Studio · Zero Server Uploads</div>
+        <h1>Create Stunning <span>Videos & Photos</span> in Seconds</h1>
+        <p>Trim clips, mix background music, color grade with 24 studio filters, and apply 45+ real-time FX — all directly inside your browser.</p>
+        <div class="hero-actions">
+          <button class="btn-gradient hero-btn-big" onclick="navigateTo('video')">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="4" width="20" height="16" rx="3"/><polygon points="10 9 16 12 10 15 10 9" fill="currentColor"/></svg>
+            Edit Video
+          </button>
+          <button class="btn-secondary hero-btn-big" onclick="navigateTo('photo')">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+            Edit Photo
+          </button>
+        </div>
+      </div>
+
+      <!-- AdSense Placeholder #1 -->
+      <div class="adsense-slot" data-ad-slot="home-top-banner" aria-label="Advertisement"><!-- Google AdSense Ad Unit --></div>
+
+      <h2 class="section-title">⚡ Pro Features, Zero Friction</h2>
+      <div class="features-grid">
+        <div class="feature-card">
+          <div class="feature-icon">🎬</div>
+          <h3>Precision Video Timeline</h3>
+          <p>Trim start & end points, adjust speed from 0.25x to 4x, rotate, flip, and layer timed text & stickers.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🎨</div>
+          <h3>Pro Photo Retouching</h3>
+          <p>Fine-tune brightness, contrast, saturation, sharpness, vignette, plus 24 instant filters, brush & crop.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">✨</div>
+          <h3>45+ Live FX Library</h3>
+          <p>Glitch, RGB Split, VHS, Zoom Pulse, Snow, Rain, Neon Edge & Mosaic with live intensity controls.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🔒</div>
+          <h3>100% Client-Side Privacy</h3>
+          <p>Your media never leaves your device. Everything renders on HTML5 Canvas & exports via MediaRecorder.</p>
+        </div>
+      </div>
+
+      <h2 class="section-title">🚀 How It Works</h2>
+      <div class="steps-grid">
+        <div class="step-card">
+          <div class="step-num">1</div>
+          <h4>Upload Media</h4>
+          <p>Choose any video or photo from your phone or computer — no sign-up or cloud upload required.</p>
+        </div>
+        <div class="step-card">
+          <div class="step-num">2</div>
+          <h4>Edit & Add FX</h4>
+          <p>Trim, crop, color-grade, draw, add music, timed captions, stickers, and stack live effects.</p>
+        </div>
+        <div class="step-card">
+          <div class="step-num">3</div>
+          <h4>Export Instantly</h4>
+          <p>Download crisp PNG/JPG photos or smooth WebM/MP4 videos directly to your device.</p>
+        </div>
+      </div>
+
+      <!-- AdSense Placeholder #2 -->
+      <div class="adsense-slot" data-ad-slot="home-bottom-banner" aria-label="Advertisement"><!-- Google AdSense Ad Unit --></div>
+
+      <!-- Footer with In-Page Sections -->
+      <footer class="app-footer">
+        <div class="footer-links">
+          <button class="footer-link" onclick="toggleLegalSection('privacy', this)">Privacy Policy</button>
+          <button class="footer-link" onclick="toggleLegalSection('terms', this)">Terms</button>
+          <button class="footer-link" onclick="toggleLegalSection('about', this)">About</button>
+          <button class="footer-link" onclick="toggleLegalSection('contact', this)">Contact</button>
+        </div>
+        <div class="footer-copy">© <span id="yearNow"></span> VeloCut Studio · Runs 100% Locally in Your Browser</div>
+
+        <!-- Privacy Policy Section -->
+        <div id="legal-privacy" class="card info-drawer">
+          <h3>Privacy Policy <button class="btn-secondary btn-sm" onclick="closeLegal()">Close</button></h3>
+          <p><strong>Zero Server Storage:</strong> VeloCut processes all photos, videos, and audio tracks strictly inside your local web browser using HTML5 Canvas, Web Audio API, and MediaRecorder API.</p>
+          <ul>
+            <li>We never upload, store, or transmit your personal media files to any external server.</li>
+            <li>No account registration is required to use any editor tool.</li>
+            <li>Future advertising slots (if enabled via Google AdSense) may use standard browser cookies per your consent preferences.</li>
+          </ul>
+        </div>
+
+        <!-- Terms Section -->
+        <div id="legal-terms" class="card info-drawer">
+          <h3>Terms of Use <button class="btn-secondary btn-sm" onclick="closeLegal()">Close</button></h3>
+          <p>By using VeloCut, you agree to use the application responsibly and in compliance with applicable copyright laws.</p>
+          <ul>
+            <li>You retain 100% ownership and copyright of all media created or exported using VeloCut.</li>
+            <li>The software is provided "as is" without warranties regarding browser-specific codec support.</li>
+          </ul>
+        </div>
+
+        <!-- About Section -->
+        <div id="legal-about" class="card info-drawer">
+          <h3>About VeloCut <button class="btn-secondary btn-sm" onclick="closeLegal()">Close</button></h3>
+          <p>VeloCut is a lightweight, mobile-first creative suite built entirely with native browser technologies—no external dependencies, fast startup, and offline-ready architecture ideal for creators on the go.</p>
+        </div>
+
+        <!-- Contact Section -->
+        <div id="legal-contact" class="card info-drawer">
+          <h3>Contact Us <button class="btn-secondary btn-sm" onclick="closeLegal()">Close</button></h3>
+          <p>Have feedback or feature suggestions? Send us a quick message below:</p>
+          <form onsubmit="handleContactSubmit(event)" style="display:flex;flex-direction:column;gap:10px;margin-top:8px;">
+            <input type="text" id="contactName" class="text-input" placeholder="Your name" required />
+            <input type="email" id="contactEmail" class="text-input" placeholder="Your email" required />
+            <textarea id="contactMsg" class="text-input" rows="3" placeholder="How can we help?" required></textarea>
+            <button type="submit" class="btn-gradient btn-sm" style="align-self:flex-start;">Send Message</button>
+          </form>
+        </div>
+      </footer>
+    </section>
+
+    <!-- ======================================================================
+         2. VIDEO EDITOR
+         ====================================================================== -->
+    <section id="view-video" class="view-section">
+      <div class="editor-topbar">
+        <div class="editor-title-group">
+          <h2>🎬 Video Editor</h2>
+        </div>
+        <div class="toolbar-actions">
+          <label class="btn-gradient btn-sm" style="cursor:pointer;">
+            + Upload Video
+            <input type="file" id="videoInput" accept="video/*" class="hidden" />
+          </label>
+          <button class="btn-secondary btn-sm" onclick="navigateTo('effects', 'video')">✨ Effects</button>
+          <button class="btn-secondary btn-sm" onclick="navigateTo('export')">⬇ Export</button>
+        </div>
+      </div>
+
+      <!-- Hidden Source Media Elements -->
+      <video id="videoSource" playsinline class="hidden"></video>
+      <audio id="musicSource" loop class="hidden"></audio>
+
+      <!-- Video Canvas Stage -->
+      <div class="canvas-stage" id="videoStage">
+        <canvas id="videoCanvas" class="hidden"></canvas>
+        <div id="videoEmptyState" class="empty-stage">
+          <div class="empty-stage-icon">🎥</div>
+          <h3>No Video Loaded</h3>
+          <p>Upload an MP4, WebM, or MOV video from your device to trim, speed up, add music, and apply live effects.</p>
+          <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+            <label class="btn-gradient" style="cursor:pointer;">
+              Choose Video File
+              <input type="file" id="videoInputAlt" accept="video/*" class="hidden" />
+            </label>
+            <button class="btn-secondary" onclick="createDemoVideo()">▶ Try Demo Clip</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Playback & Seek Bar -->
+      <div class="video-controls-bar">
+        <button id="videoPlayBtn" class="play-btn" onclick="toggleVideoPlay()" disabled aria-label="Play or Pause">
+          <svg id="playIconSvg" width="18" height="18" viewBox="0 0 24 24" fill="#fff"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+        </button>
+        <span id="videoTimeLabel" class="time-readout">00:00 / 00:00</span>
+        <input type="range" id="videoSeekBar" min="0" max="100" step="0.01" value="0" style="flex:1;" disabled />
+        <button id="videoMuteBtn" class="btn-secondary btn-sm" onclick="toggleVideoMute()" disabled>🔊</button>
+      </div>
+
+      <!-- Visual Timeline & Trim -->
+      <div class="timeline-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.84rem;font-weight:700;">
+          <span>✂️ Timeline & Trim</span>
+          <span id="trimSummaryLabel" style="color:#EC4899;">0.0s – 0.0s</span>
+        </div>
+        <div class="timeline-track-visual">
+          <div id="timelineTrimRange" class="timeline-trim-range" style="left:0%;width:100%;"></div>
+          <div id="timelinePlayhead" class="timeline-playhead" style="left:0%;"></div>
+        </div>
+        <div class="slider-grid">
+          <div class="slider-item">
+            <label>Trim Start <span id="trimStartVal">0.0s</span></label>
+            <input type="range" id="trimStartSlider" min="0" max="10" step="0.1" value="0" disabled />
+          </div>
+          <div class="slider-item">
+            <label>Trim End <span id="trimEndVal">0.0s</span></label>
+            <input type="range" id="trimEndSlider" min="0" max="10" step="0.1" value="10" disabled />
+          </div>
+        </div>
+      </div>
+
+      <!-- Video Editor Subtabs -->
+      <div class="subtabs" id="videoSubtabs">
+        <button class="subtab-btn active" data-vpanel="vpanel-transform">⚡ Speed & Transform</button>
+        <button class="subtab-btn" data-vpanel="vpanel-filters">🎨 Filters</button>
+        <button class="subtab-btn" data-vpanel="vpanel-overlays">Aa Text & Stickers</button>
+        <button class="subtab-btn" data-vpanel="vpanel-audio">🎵 Music & Audio</button>
+      </div>
+
+      <div class="panel-box">
+        <!-- Speed, Volume, Rotate, Flip -->
+        <div id="vpanel-transform" class="panel-content active">
+          <div style="margin-bottom:14px;">
+            <div style="font-size:0.84rem;font-weight:700;margin-bottom:8px;">Playback Speed (<span id="speedReadout" style="color:#EC4899;">1x</span>)</div>
+            <div class="speed-pills" id="speedPills">
+              <button class="pill-btn" onclick="setVideoSpeed(0.25)">0.25x</button>
+              <button class="pill-btn" onclick="setVideoSpeed(0.5)">0.5x</button>
+              <button class="pill-btn active" onclick="setVideoSpeed(1)">1x</button>
+              <button class="pill-btn" onclick="setVideoSpeed(1.5)">1.5x</button>
+              <button class="pill-btn" onclick="setVideoSpeed(2)">2x</button>
+              <button class="pill-btn" onclick="setVideoSpeed(3)">3x</button>
+              <button class="pill-btn" onclick="setVideoSpeed(4)">4x</button>
+            </div>
+          </div>
+          <div class="form-row">
+            <button class="btn-secondary btn-sm" onclick="rotateVideo(-90)">↺ Rotate -90°</button>
+            <button class="btn-secondary btn-sm" onclick="rotateVideo(90)">↻ Rotate +90°</button>
+            <button class="btn-secondary btn-sm" onclick="flipVideo('h')">⇄ Flip Horizontal</button>
+            <button class="btn-secondary btn-sm" onclick="flipVideo('v')">⇅ Flip Vertical</button>
+            <button class="btn-danger" onclick="resetVideoTransforms()">Reset</button>
+          </div>
+        </div>
+
+        <!-- Video Filters -->
+        <div id="vpanel-filters" class="panel-content">
+          <div id="videoFilterStrip" class="filter-strip"></div>
+        </div>
+
+        <!-- Video Timed Text & Stickers -->
+        <div id="vpanel-overlays" class="panel-content">
+          <div class="form-row">
+            <input type="text" id="vTextInput" class="text-input" placeholder="Caption text..." style="flex:1;min-width:140px;" />
+            <input type="color" id="vTextColor" class="color-input" value="#FFFFFF" title="Text Color" />
+            <select id="vTextFont" class="select-input">
+              <option value="sans-serif">Modern</option>
+              <option value="Impact, sans-serif">Bold Title</option>
+              <option value="Georgia, serif">Serif</option>
+              <option value="'Courier New', monospace">Typewriter</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label style="font-size:0.8rem;color:var(--text-muted);">Start (s): <input type="number" id="vOverlayStart" class="text-input" value="0" min="0" step="0.5" style="width:72px;" /></label>
+            <label style="font-size:0.8rem;color:var(--text-muted);">End (s): <input type="number" id="vOverlayEnd" class="text-input" value="5" min="0.5" step="0.5" style="width:72px;" /></label>
+            <button class="btn-gradient btn-sm" onclick="addVideoTextOverlay()">+ Add Text</button>
+          </div>
+          <div style="font-size:0.82rem;font-weight:700;margin:10px 0 6px;">Quick Timed Stickers (drag on canvas to move)</div>
+          <div id="videoStickerGrid" class="sticker-grid"></div>
+          <div id="videoOverlayList" class="layer-list"></div>
+        </div>
+
+        <!-- Background Music & Audio -->
+        <div id="vpanel-audio" class="panel-content">
+          <div class="form-row">
+            <label class="btn-gradient btn-sm" style="cursor:pointer;">
+              🎵 Upload Background Music
+              <input type="file" id="musicInput" accept="audio/*" class="hidden" />
+            </label>
+            <span id="musicFileName" style="font-size:0.84rem;color:var(--text-muted);">No music loaded</span>
+            <button id="removeMusicBtn" class="btn-danger hidden" onclick="removeMusic()">Remove Music</button>
+          </div>
+          <div class="slider-grid" style="margin-top:10px;">
+            <div class="slider-item">
+              <label>Video Original Volume <span id="videoVolVal">100%</span></label>
+              <input type="range" id="videoVolSlider" min="0" max="100" value="100" />
+            </div>
+            <div class="slider-item">
+              <label>Background Music Volume <span id="musicVolVal">60%</span></label>
+              <input type="range" id="musicVolSlider" min="0" max="100" value="60" />
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         3. PHOTO EDITOR
+         ====================================================================== -->
+    <section id="view-photo" class="view-section">
+      <div class="editor-topbar">
+        <div class="editor-title-group">
+          <h2>🖼️ Photo Editor</h2>
+        </div>
+        <div class="toolbar-actions">
+          <label class="btn-gradient btn-sm" style="cursor:pointer;">
+            + Upload Photo
+            <input type="file" id="photoInput" accept="image/*" class="hidden" />
+          </label>
+          <button id="photoUndoBtn" class="btn-secondary btn-sm" onclick="photoUndo()" disabled title="Undo">↩ Undo</button>
+          <button id="photoRedoBtn" class="btn-secondary btn-sm" onclick="photoRedo()" disabled title="Redo">↪ Redo</button>
+          <button class="btn-secondary btn-sm" onclick="photoReset()">Reset</button>
+          <button class="btn-secondary btn-sm" onclick="navigateTo('effects', 'photo')">✨ Effects</button>
+          <button class="btn-secondary btn-sm" onclick="navigateTo('export')">⬇ Save</button>
+        </div>
+      </div>
+
+      <!-- Photo Canvas Stage -->
+      <div class="canvas-stage" id="photoStage">
+        <canvas id="photoCanvas" class="hidden"></canvas>
+        <!-- Crop Overlay -->
+        <div id="cropOverlay" class="crop-overlay">
+          <div id="cropBox" class="crop-box" style="left:15%;top:15%;width:70%;height:70%;">
+            <div id="cropHandle" class="crop-handle"></div>
+          </div>
+        </div>
+        <div id="photoEmptyState" class="empty-stage">
+          <div class="empty-stage-icon">📸</div>
+          <h3>No Photo Selected</h3>
+          <p>Upload any JPG, PNG, or WebP photo from your device to adjust, crop, draw, and apply 24 filters + 45 FX.</p>
+          <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+            <label class="btn-gradient" style="cursor:pointer;">
+              Choose Photo
+              <input type="file" id="photoInputAlt" accept="image/*" class="hidden" />
+            </label>
+            <button class="btn-secondary" onclick="loadSamplePhoto()">✨ Try Sample Art</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Photo Subtabs -->
+      <div class="subtabs" id="photoSubtabs">
+        <button class="subtab-btn active" data-ppanel="ppanel-adjust">🎚️ Adjust</button>
+        <button class="subtab-btn" data-ppanel="ppanel-filters">🎨 24 Filters</button>
+        <button class="subtab-btn" data-ppanel="ppanel-crop">✂️ Crop & Rotate</button>
+        <button class="subtab-btn" data-ppanel="ppanel-text">Aa Text</button>
+        <button class="subtab-btn" data-ppanel="ppanel-stickers">😎 Stickers</button>
+        <button class="subtab-btn" data-ppanel="ppanel-draw">🖌️ Draw</button>
+      </div>
+
+      <div class="panel-box">
+        <!-- Sliders: brightness, contrast, saturation, blur, hue, sepia, grayscale, vignette, sharpness -->
+        <div id="ppanel-adjust" class="panel-content active">
+          <div class="slider-grid" id="photoAdjustGrid"></div>
+        </div>
+
+        <!-- 24 Filters -->
+        <div id="ppanel-filters" class="panel-content">
+          <div id="photoFilterStrip" class="filter-strip"></div>
+        </div>
+
+        <!-- Crop, Rotate, Flip -->
+        <div id="ppanel-crop" class="panel-content">
+          <div class="form-row">
+            <button class="btn-secondary btn-sm" onclick="photoRotate(-90)">↺ Rotate -90°</button>
+            <button class="btn-secondary btn-sm" onclick="photoRotate(90)">↻ Rotate +90°</button>
+            <button class="btn-secondary btn-sm" onclick="photoFlip('h')">⇄ Flip H</button>
+            <button class="btn-secondary btn-sm" onclick="photoFlip('v')">⇅ Flip V</button>
+          </div>
+          <div style="border-top:1px solid var(--border);padding-top:12px;margin-top:8px;">
+            <div style="font-size:0.84rem;font-weight:700;margin-bottom:8px;">Crop Tool</div>
+            <div class="form-row">
+              <button id="toggleCropBtn" class="btn-gradient btn-sm" onclick="toggleCropMode()">✂️ Start Crop</button>
+              <button class="pill-btn" onclick="setCropPreset(1)">1:1</button>
+              <button class="pill-btn" onclick="setCropPreset(4/5)">4:5</button>
+              <button class="pill-btn" onclick="setCropPreset(16/9)">16:9</button>
+              <button class="pill-btn" onclick="setCropPreset(9/16)">9:16</button>
+              <button id="applyCropBtn" class="btn-gradient btn-sm hidden" onclick="applyCrop()">✓ Apply Crop</button>
+              <button id="cancelCropBtn" class="btn-secondary btn-sm hidden" onclick="cancelCrop()">✕ Cancel</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Text Tool -->
+        <div id="ppanel-text" class="panel-content">
+          <div class="form-row">
+            <input type="text" id="pTextInput" class="text-input" placeholder="Enter text..." style="flex:1;min-width:150px;" />
+            <input type="color" id="pTextColor" class="color-input" value="#FFFFFF" />
+            <select id="pTextFont" class="select-input">
+              <option value="sans-serif">Clean Sans</option>
+              <option value="Impact, sans-serif">Impact</option>
+              <option value="Georgia, serif">Classic Serif</option>
+              <option value="'Courier New', monospace">Monospace</option>
+              <option value="cursive">Handwriting</option>
+            </select>
+            <input type="number" id="pTextSize" class="text-input" value="42" min="14" max="140" style="width:74px;" title="Font size" />
+            <button class="btn-gradient btn-sm" onclick="addPhotoText()">+ Add Text</button>
+          </div>
+          <p style="font-size:0.78rem;color:var(--text-muted);">Tip: Drag any text or sticker directly on the photo canvas to reposition it.</p>
+          <div id="photoLayerList" class="layer-list"></div>
+        </div>
+
+        <!-- Stickers Tool -->
+        <div id="ppanel-stickers" class="panel-content">
+          <div id="photoStickerGrid" class="sticker-grid"></div>
+          <div class="slider-item" style="max-width:260px;">
+            <label>New Sticker Size <span id="stickerSizeVal">56px</span></label>
+            <input type="range" id="stickerSizeSlider" min="24" max="140" value="56" />
+          </div>
+        </div>
+
+        <!-- Draw / Brush Tool -->
+        <div id="ppanel-draw" class="panel-content">
+          <div class="form-row">
+            <button id="drawModeBtn" class="btn-secondary btn-sm" onclick="toggleDrawMode()">🖌️ Enable Brush</button>
+            <label style="display:flex;align-items:center;gap:6px;font-size:0.83rem;">Color: <input type="color" id="brushColor" class="color-input" value="#EC4899" /></label>
+            <div class="slider-item" style="min-width:140px;flex:1;">
+              <label>Brush Size <span id="brushSizeVal">8px</span></label>
+              <input type="range" id="brushSize" min="2" max="42" value="8" />
+            </div>
+            <button class="btn-danger" onclick="clearBrushStrokes()">Clear Strokes</button>
+          </div>
+          <p style="font-size:0.78rem;color:var(--text-muted);">Enable brush, then draw smoothly with your finger or mouse on the canvas.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         4. EFFECTS LIBRARY (45+ EFFECTS, 9 CATEGORIES, LIVE THUMBNAILS)
+         ====================================================================== -->
+    <section id="view-effects" class="view-section">
+      <div class="effects-header-bar">
+        <div>
+          <h2 style="font-size:1.22rem;font-weight:800;">✨ Effects Library</h2>
+          <p style="font-size:0.82rem;color:var(--text-muted);">45+ real-time effects with live preview thumbnails</p>
+        </div>
+        <div class="target-switch" aria-label="Apply effect target">
+          <button id="fxTargetVideoBtn" class="active" onclick="setEffectTarget('video')">🎬 Video</button>
+          <button id="fxTargetPhotoBtn" onclick="setEffectTarget('photo')">🖼️ Photo</button>
+        </div>
+      </div>
+
+      <!-- Active Effect & Intensity Control -->
+      <div id="activeEffectBar" class="active-effect-bar">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span id="activeEffectIcon" style="font-size:1.4rem;">✨</span>
+          <div>
+            <div style="font-size:0.88rem;font-weight:700;" id="activeEffectName">No Effect Applied</div>
+            <div style="font-size:0.75rem;color:var(--text-muted);" id="activeEffectTargetLabel">Target: Video Editor</div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px;flex:1;min-width:200px;max-width:380px;">
+          <div class="slider-item" style="flex:1;">
+            <label>Intensity <span id="fxIntensityVal">75%</span></label>
+            <input type="range" id="fxIntensitySlider" min="5" max="100" value="75" />
+          </div>
+          <button id="removeEffectBtn" class="btn-danger" onclick="removeActiveEffect()" disabled>Remove</button>
+        </div>
+      </div>
+
+      <!-- Category Tabs: Trending, Basic, Glitch, Blur, Neon, Retro, Cinematic, Party, Nature -->
+      <div class="subtabs" id="effectCategoryTabs"></div>
+
+      <!-- Effects Grid -->
+      <div id="effectsGrid" class="effects-grid"></div>
+    </section>
+
+    <!-- ======================================================================
+         5. EXPORT SCREEN
+         ====================================================================== -->
+    <section id="view-export" class="view-section">
+      <h2 style="font-size:1.25rem;font-weight:800;margin-bottom:6px;">⬇ Export Studio</h2>
+      <p style="color:var(--text-muted);font-size:0.86rem;margin-bottom:16px;">Render and download your finished creations locally with zero quality compromises.</p>
+
+      <div class="export-grid">
+        <!-- Export Video Card -->
+        <div class="card">
+          <h3 style="margin-bottom:6px;">🎬 Export Video</h3>
+          <p id="exportVideoMeta" style="font-size:0.82rem;color:var(--text-muted);margin-bottom:14px;">Load a video in the Video Editor to enable export.</p>
+          <div class="form-row">
+            <select id="videoExportFormat" class="select-input" style="flex:1;">
+              <option value="auto">Auto Best (.mp4 / .webm)</option>
+              <option value="webm-vp9">WebM (VP9 High Quality)</option>
+              <option value="webm-vp8">WebM (VP8 Universal)</option>
+            </select>
+            <select id="videoExportBitrate" class="select-input">
+              <option value="5000000">High (5 Mbps)</option>
+              <option value="2500000">Standard (2.5 Mbps)</option>
+            </select>
+          </div>
+          <div id="videoExportProgressWrap" class="hidden">
+            <div style="display:flex;justify-content:space-between;font-size:0.8rem;font-weight:600;">
+              <span id="exportStatusText">Rendering video...</span>
+              <span id="exportPercentText">0%</span>
+            </div>
+            <div class="progress-bar-wrap">
+              <div id="exportProgressFill" class="progress-bar-fill"></div>
+            </div>
+          </div>
+          <div class="form-row" style="margin-top:8px;">
+            <button id="exportVideoBtn" class="btn-gradient" style="flex:1;" onclick="startVideoExport()">Export & Download Video</button>
+            <button id="cancelVideoExportBtn" class="btn-danger hidden" onclick="cancelVideoExport()">Cancel</button>
+          </div>
+        </div>
+
+        <!-- Export Photo Card -->
+        <div class="card">
+          <h3 style="margin-bottom:6px;">🖼️ Export Photo</h3>
+          <p id="exportPhotoMeta" style="font-size:0.82rem;color:var(--text-muted);margin-bottom:14px;">Load a photo in the Photo Editor to download.</p>
+          <div class="form-row">
+            <select id="photoExportFormat" class="select-input" style="flex:1;">
+              <option value="image/png">PNG (Lossless)</option>
+              <option value="image/jpeg">JPG (Compact)</option>
+            </select>
+          </div>
+          <div class="slider-item" style="margin-bottom:14px;">
+            <label>JPG Quality <span id="jpgQualityVal">92%</span></label>
+            <input type="range" id="jpgQualitySlider" min="40" max="100" value="92" />
+          </div>
+          <button class="btn-gradient" style="width:100%;" onclick="downloadPhoto()">Download Photo</button>
+        </div>
+      </div>
+
+      <!-- AdSense Placeholder #3 -->
+      <div class="adsense-slot" data-ad-slot="export-banner" aria-label="Advertisement"><!-- Google AdSense Ad Unit --></div>
+    </section>
+  </main>
+
+  <!-- Bottom Navigation Bar -->
+  <nav class="bottom-nav" aria-label="Main Navigation">
+    <button class="nav-item active" data-nav="home" onclick="navigateTo('home')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+      <span>Home</span>
+    </button>
+    <button class="nav-item" data-nav="video" onclick="navigateTo('video')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><polygon points="10 9 16 12 10 15 10 9"/></svg>
+      <span>Video Editor</span>
+    </button>
+    <button class="nav-item" data-nav="photo" onclick="navigateTo('photo')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+      <span>Photo Editor</span>
+    </button>
+    <button class="nav-item" data-nav="effects" onclick="navigateTo('effects')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 16.8l-6.2 4.5 2.4-7.4L2 9.4h7.6z"/></svg>
+      <span>Effects</span>
+    </button>
+    <button class="nav-item" data-nav="export" onclick="navigateTo('export')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      <span>Export</span>
+    </button>
+  </nav>
+
+  <script>
+    /* ==========================================================================
+       1. GLOBAL UTILITIES, NAVIGATION & TOAST SYSTEM
+       ========================================================================== */
+    const $ = (id) => document.getElementById(id);
+
+    document.getElementById('yearNow').textContent = new Date().getFullYear();
+
+    function showToast(message, type = 'info') {
+      const container = $('toastContainer');
+      const toast = document.createElement('div');
+      toast.className = `toast ${type}`;
+      const icon = type === 'success' ? '✅' : type === 'error' ? '⚠️' : type === 'warning' ? '⚡' : 'ℹ️';
+      toast.innerHTML = `<span>${icon}</span><span>${escapeHtml(message)}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(-6px)';
+        toast.style.transition = '0.2s ease';
+        setTimeout(() => toast.remove(), 220);
+      }, 3200);
+    }
+
+    function setLoading(active, text = 'Processing...') {
+      $('loadingText').textContent = text;
+      $('loadingOverlay').classList.toggle('active', active);
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, s => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s]));
+    }
+
+    function formatTime(sec) {
+      if (!isFinite(sec) || sec < 0) sec = 0;
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      return `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+    }
+
+    let currentView = 'home';
+    function navigateTo(view, fxTarget) {
+      currentView = view;
+      document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
+      const targetEl = $(`view-${view}`);
+      if (targetEl) targetEl.classList.add('active');
+
+      document.querySelectorAll('.nav-item').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.nav === view);
+      });
+
+      if (view === 'effects') {
+        if (fxTarget) setEffectTarget(fxTarget);
+        renderEffectsThumbnails();
+      }
+      if (view === 'export') {
+        updateExportMeta();
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    /* Footer Legal Drawer Toggles */
+    function toggleLegalSection(key, btn) {
+      const drawer = $(`legal-${key}`);
+      const wasOpen = drawer.classList.contains('open');
+      closeLegal();
+      if (!wasOpen) {
+        drawer.classList.add('open');
+        btn.classList.add('active');
+        drawer.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    }
+
+    function closeLegal() {
+      document.querySelectorAll('.info-drawer').forEach(d => d.classList.remove('open'));
+      document.querySelectorAll('.footer-link').forEach(b => b.classList.remove('active'));
+    }
+
+    function handleContactSubmit(e) {
+      e.preventDefault();
+      showToast('Message received! Thank you for contacting VeloCut.', 'success');
+      e.target.reset();
+      closeLegal();
+    }
+
+    /* Sub-tabs helper */
+    function bindSubtabs(containerId, panelAttr) {
+      const wrap = $(containerId);
+      wrap.addEventListener('click', (e) => {
+        const btn = e.target.closest('.subtab-btn');
+        if (!btn) return;
+        wrap.querySelectorAll('.subtab-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const panelId = btn.dataset[panelAttr];
+        const parentBox = wrap.nextElementSibling;
+        parentBox.querySelectorAll('.panel-content').forEach(p => p.classList.remove('active'));
+        $(panelId).classList.add('active');
+      });
+    }
+    bindSubtabs('photoSubtabs', 'ppanel');
+    bindSubtabs('videoSubtabs', 'vpanel');
+
+    /* ==========================================================================
+       2. FILTERS CATALOG (24 FILTERS) & STICKERS CATALOG
+       ========================================================================== */
+    const FILTERS = [
+      { id: 'normal', name: 'Original', icon: '✨', bg: 'linear-gradient(135deg,#27272a,#52525b)', css: '' },
+      { id: 'vintage', name: 'Vintage', icon: '🎞️', bg: 'linear-gradient(135deg,#92400e,#d97706)', css: 'sepia(45%) contrast(108%) brightness(96%) saturate(85%)' },
+      { id: 'bw', name: 'B&W', icon: '🖤', bg: 'linear-gradient(135deg,#18181b,#a1a1aa)', css: 'grayscale(100%) contrast(115%)' },
+      { id: 'warm', name: 'Warm', icon: '☀️', bg: 'linear-gradient(135deg,#ea580c,#fbbf24)', css: 'sepia(22%) saturate(135%) brightness(105%)' },
+      { id: 'cold', name: 'Cold', icon: '❄️', bg: 'linear-gradient(135deg,#0284c7,#38bdf8)', css: 'hue-rotate(190deg) saturate(110%) brightness(102%)' },
+      { id: 'cinematic', name: 'Cinematic', icon: '🎬', bg: 'linear-gradient(135deg,#0f766e,#f59e0b)', css: 'contrast(120%) saturate(115%) brightness(94%)' },
+      { id: 'neon', name: 'Neon', icon: '⚡', bg: 'linear-gradient(135deg,#8b5cf6,#ec4899)', css: 'saturate(185%) contrast(125%) brightness(108%)' },
+      { id: 'fade', name: 'Fade', icon: '🌫️', bg: 'linear-gradient(135deg,#52525b,#d4d4d8)', css: 'contrast(82%) brightness(108%) saturate(80%)' },
+      { id: 'retro', name: 'Retro', icon: '📺', bg: 'linear-gradient(135deg,#b45309,#f472b6)', css: 'sepia(35%) hue-rotate(-15deg) saturate(125%)' },
+      { id: 'dramatic', name: 'Dramatic', icon: '🌩️', bg: 'linear-gradient(135deg,#111827,#4c1d95)', css: 'contrast(145%) brightness(90%) saturate(110%)' },
+      { id: 'softglow', name: 'Soft Glow', icon: '🌸', bg: 'linear-gradient(135deg,#f472b6,#fde68a)', css: 'brightness(112%) contrast(94%) saturate(118%)' },
+      { id: 'moody', name: 'Moody', icon: '🌑', bg: 'linear-gradient(135deg,#09090b,#3f3f46)', css: 'brightness(86%) contrast(125%) saturate(75%)' },
+      { id: 'pastel', name: 'Pastel', icon: '🧁', bg: 'linear-gradient(135deg,#fbcfe8,#bfdbfe)', css: 'brightness(114%) contrast(88%) saturate(112%)' },
+      { id: 'golden', name: 'Golden Hour', icon: '🌅', bg: 'linear-gradient(135deg,#f97316,#facc15)', css: 'sepia(28%) saturate(150%) brightness(106%)' },
+      { id: 'cyberpunk', name: 'Cyberpunk', icon: '🤖', bg: 'linear-gradient(135deg,#06b6d4,#d946ef)', css: 'hue-rotate(-28deg) saturate(190%) contrast(122%)' },
+      { id: 'noir', name: 'Noir', icon: '🕵️', bg: 'linear-gradient(135deg,#000000,#52525b)', css: 'grayscale(100%) contrast(155%) brightness(88%)' },
+      { id: 'emerald', name: 'Emerald', icon: '🌿', bg: 'linear-gradient(135deg,#059669,#34d399)', css: 'hue-rotate(85deg) saturate(120%) contrast(106%)' },
+      { id: 'sunset', name: 'Sunset', icon: '🌇', bg: 'linear-gradient(135deg,#dc2626,#fb923c)', css: 'hue-rotate(-12deg) saturate(160%) contrast(110%)' },
+      { id: 'arctic', name: 'Arctic', icon: '🧊', bg: 'linear-gradient(135deg,#bae6fd,#e0f2fe)', css: 'brightness(110%) saturate(75%) hue-rotate(175deg)' },
+      { id: 'sepiatone', name: 'Sepia Tone', icon: '📜', bg: 'linear-gradient(135deg,#78350f,#a16207)', css: 'sepia(85%) contrast(105%)' },
+      { id: 'highkey', name: 'High Key', icon: '💡', bg: 'linear-gradient(135deg,#e4e4e7,#ffffff)', css: 'brightness(124%) contrast(92%)' },
+      { id: 'matte', name: 'Matte', icon: '🪨', bg: 'linear-gradient(135deg,#3f3f46,#71717a)', css: 'contrast(85%) saturate(88%) brightness(102%)' },
+      { id: 'vivid', name: 'Vivid Pop', icon: '🌈', bg: 'linear-gradient(135deg,#ec4899,#22d3ee)', css: 'saturate(170%) contrast(116%)' },
+      { id: 'kodak', name: 'Kodak Film', icon: '📷', bg: 'linear-gradient(135deg,#ca8a04,#b91c1c)', css: 'contrast(114%) saturate(125%) sepia(15%)' }
+    ];
+
+    const STICKERS = ['🔥','✨','❤️','😎','🎉','🎬','⚡','🌟','🦋','🌈','💥','🎵','👑','💎','🚀','🌸','💯','😂','🥳','🫶'];
+
+    /* ==========================================================================
+       3. EFFECTS LIBRARY (45 REAL-TIME EFFECTS ACROSS 9 CATEGORIES)
+       ========================================================================== */
+    const EFFECT_CATEGORIES = ['Trending','Basic','Glitch','Blur','Neon','Retro','Cinematic','Party','Nature'];
+
+    const EFFECTS = [
+      // Basic
+      { id: 'none', name: 'None', icon: '🚫', cat: 'Basic', trending: false },
+      { id: 'mirror', name: 'Mirror', icon: '🪞', cat: 'Basic', trending: true },
+      { id: 'kaleidoscope', name: 'Kaleidoscope', icon: '💠', cat: 'Basic', trending: false },
+      { id: 'vignette', name: 'Vignette', icon: '🕶️', cat: 'Basic', trending: true },
+      { id: 'duotone', name: 'Duotone', icon: '🎭', cat: 'Basic', trending: true },
+      { id: 'upsidedown', name: 'Invert Flip', icon: '🙃', cat: 'Basic', trending: false },
+
+      // Glitch
+      { id: 'glitch', name: 'Glitch', icon: '⚡', cat: 'Glitch', trending: true },
+      { id: 'rgbsplit', name: 'RGB Split', icon: '🔴', cat: 'Glitch', trending: true },
+      { id: 'vhs', name: 'VHS', icon: '📼', cat: 'Glitch', trending: true },
+      { id: 'scanlines', name: 'Scanlines', icon: '📡', cat: 'Glitch', trending: false },
+      { id: 'databend', name: 'Data Bend', icon: '👾', cat: 'Glitch', trending: false },
+      { id: 'signalnoise', name: 'Signal Noise', icon: '📶', cat: 'Glitch', trending: false },
+
+      // Blur
+      { id: 'blur', name: 'Blur', icon: '💧', cat: 'Blur', trending: true },
+      { id: 'motionblur', name: 'Motion Blur', icon: '💨', cat: 'Blur', trending: false },
+      { id: 'radialzoom', name: 'Radial Zoom', icon: '🌀', cat: 'Blur', trending: false },
+      { id: 'softfocus', name: 'Soft Focus', icon: '☁️', cat: 'Blur', trending: false },
+      { id: 'tiltshift', name: 'Tilt Shift', icon: '🏙️', cat: 'Blur', trending: false },
+
+      // Neon
+      { id: 'neonedge', name: 'Neon Edge', icon: '💜', cat: 'Neon', trending: true },
+      { id: 'cyberglow', name: 'Cyber Glow', icon: '🪩', cat: 'Neon', trending: false },
+      { id: 'lasergrid', name: 'Laser Grid', icon: '🕸️', cat: 'Neon', trending: false },
+      { id: 'electric', name: 'Electric Pulse', icon: '🌩️', cat: 'Neon', trending: false },
+      { id: 'uvlight', name: 'UV Blacklight', icon: '🔮', cat: 'Neon', trending: false },
+      { id: 'synthwave', name: 'Synthwave', icon: '🌆', cat: 'Neon', trending: true },
+
+      // Retro
+      { id: 'filmgrain', name: 'Film Grain', icon: '🎞️', cat: 'Retro', trending: true },
+      { id: 'pixelate', name: 'Pixelate', icon: '🧱', cat: 'Retro', trending: true },
+      { id: 'mosaic', name: 'Mosaic', icon: '🧩', cat: 'Retro', trending: false },
+      { id: 'sepiadust', name: 'Sepia Dust', icon: '📜', cat: 'Retro', trending: false },
+      { id: 'crt', name: 'CRT Monitor', icon: '🖥️', cat: 'Retro', trending: false },
+      { id: 'projector', name: 'Old Projector', icon: '📽️', cat: 'Retro', trending: false },
+
+      // Cinematic
+      { id: 'letterbox', name: 'Cinema 21:9', icon: '🎬', cat: 'Cinematic', trending: true },
+      { id: 'zoompulse', name: 'Zoom Pulse', icon: '🔍', cat: 'Cinematic', trending: true },
+      { id: 'shake', name: 'Shake', icon: '📳', cat: 'Cinematic', trending: true },
+      { id: 'flare', name: 'Lens Flare', icon: '🌟', cat: 'Cinematic', trending: false },
+      { id: 'tealorange', name: 'Teal & Orange', icon: '🧡', cat: 'Cinematic', trending: false },
+      { id: 'dramaticvig', name: 'Dark Halo', icon: '🌑', cat: 'Cinematic', trending: false },
+
+      // Party
+      { id: 'flash', name: 'Flash', icon: '📸', cat: 'Party', trending: true },
+      { id: 'rainbow', name: 'Rainbow', icon: '🌈', cat: 'Party', trending: true },
+      { id: 'sparkle', name: 'Sparkle', icon: '✨', cat: 'Party', trending: true },
+      { id: 'disco', name: 'Disco Strobe', icon: '🕺', cat: 'Party', trending: false },
+      { id: 'confetti', name: 'Confetti', icon: '🎉', cat: 'Party', trending: false },
+      { id: 'prism', name: 'Prism Split', icon: '🔺', cat: 'Party', trending: false },
+
+      // Nature
+      { id: 'snow', name: 'Snow', icon: '❄️', cat: 'Nature', trending: true },
+      { id: 'rain', name: 'Rain', icon: '🌧️', cat: 'Nature', trending: true },
+      { id: 'sunbeams', name: 'Sunbeams', icon: '☀️', cat: 'Nature', trending: false },
+      { id: 'mist', name: 'Foggy Mist', icon: '🌫️', cat: 'Nature', trending: false },
+      { id: 'leaves', name: 'Autumn Leaves', icon: '🍂', cat: 'Nature', trending: false }
+    ];
+
+    /* Offscreen buffer reused for canvas pixel/slice effects */
+    const fxBuffer = document.createElement('canvas');
+    const fxBufCtx = fxBuffer.getContext('2d', { willReadFrequently: true });
+
+    /**
+     * Applies any of the 45 effects directly onto a target Canvas2D context.
+     * Optimized for smooth 30fps+ real-time video & instant photo preview.
+     */
+    function applyCanvasEffect(ctx, w, h, effectId, intensityPct = 75, timeSec = 0) {
+      if (!effectId || effectId === 'none' || intensityPct <= 0) return;
+      const amt = Math.max(0, Math.min(1, intensityPct / 100));
+
+      // Copy current frame into fxBuffer when effect needs source sampling
+      const needsBuffer = [
+        'mirror','kaleidoscope','upsidedown','glitch','rgbsplit','vhs','databend',
+        'motionblur','radialzoom','pixelate','mosaic','neonedge','prism','zoompulse','shake','tiltshift'
+      ].includes(effectId);
+
+      if (needsBuffer) {
+        if (fxBuffer.width !== w || fxBuffer.height !== h) {
+          fxBuffer.width = w;
+          fxBuffer.height = h;
+        }
+        fxBufCtx.clearRect(0, 0, w, h);
+        fxBufCtx.drawImage(ctx.canvas, 0, 0, w, h);
+      }
+
+      ctx.save();
+
+      switch (effectId) {
+        case 'mirror': {
+          ctx.translate(w, 0);
+          ctx.scale(-1, 1);
+          ctx.drawImage(fxBuffer, 0, 0, w / 2, h, 0, 0, w / 2, h);
+          break;
+        }
+        case 'kaleidoscope': {
+          const hw = w / 2, hh = h / 2;
+          ctx.clearRect(0, 0, w, h);
+          ctx.drawImage(fxBuffer, 0, 0, hw, hh, 0, 0, hw, hh);
+          ctx.save(); ctx.translate(w, 0); ctx.scale(-1, 1);
+          ctx.drawImage(fxBuffer, 0, 0, hw, hh, 0, 0, hw, hh); ctx.restore();
+          ctx.save(); ctx.translate(0, h); ctx.scale(1, -1);
+          ctx.drawImage(fxBuffer, 0, 0, hw, hh, 0, 0, hw, hh); ctx.restore();
+          ctx.save(); ctx.translate(w, h); ctx.scale(-1, -1);
+          ctx.drawImage(fxBuffer, 0, 0, hw, hh, 0, 0, hw, hh); ctx.restore();
+          break;
+        }
+        case 'upsidedown': {
+          ctx.translate(0, h);
+          ctx.scale(1, -1);
+          ctx.drawImage(fxBuffer, 0, 0);
+          break;
+        }
+        case 'vignette':
+        case 'dramaticvig': {
+          const mult = effectId === 'dramaticvig' ? 0.92 : 0.72;
+          const grad = ctx.createRadialGradient(w/2, h/2, w * 0.22, w/2, h/2, Math.max(w, h) * 0.72);
+          grad.addColorStop(0, 'rgba(0,0,0,0)');
+          grad.addColorStop(1, `rgba(0,0,0,${(amt * mult).toFixed(2)})`);
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, 0, w, h);
+          break;
+        }
+        case 'duotone': {
+          ctx.globalCompositeOperation = 'color';
+          const grad = ctx.createLinearGradient(0, 0, w, h);
+          grad.addColorStop(0, `rgba(139,92,246,${amt})`);
+          grad.addColorStop(1, `rgba(236,72,153,${amt})`);
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, 0, w, h);
+          break;
+        }
+        case 'glitch': {
+          const slices = Math.max(4, Math.floor(14 * amt));
+          const seed = Math.floor(timeSec * 12);
+          for (let i = 0; i < slices; i++) {
+            const sy = ((i * 73 + seed * 31) % 100) / 100 * h;
+            const sh = Math.max(4, (h / 22));
+            const dx = (Math.sin(i * 19 + seed) * 28 * amt);
+            ctx.drawImage(fxBuffer, 0, sy, w, sh, dx, sy, w, sh);
+          }
+          ctx.globalCompositeOperation = 'screen';
+          ctx.globalAlpha = 0.35 * amt;
+          ctx.drawImage(fxBuffer, 8 * amt, 0);
+          break;
+        }
+        case 'rgbsplit':
+        case 'prism': {
+          const shift = (effectId === 'prism' ? 22 : 14) * amt * (0.8 + 0.2 * Math.sin(timeSec * 8));
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.globalAlpha = 0.45 * amt;
+          ctx.drawImage(fxBuffer, -shift, 0);
+          ctx.drawImage(fxBuffer, shift, effectId === 'prism' ? shift * 0.5 : 0);
+          ctx.globalCompositeOperation = 'multiply';
+          ctx.fillStyle = `rgba(255, 225, 255, ${0.3 * amt})`;
+          ctx.fillRect(0, 0, w, h);
+          break;
+        }
+        case 'vhs': {
+          const shift = Math.sin(timeSec * 20) * 5 * amt;
+          ctx.drawImage(fxBuffer, shift, 0);
+          ctx.fillStyle = `rgba(0, 0, 0, ${0.24 * amt})`;
+          for (let y = 0; y < h; y += 4) ctx.fillRect(0, y, w, 1.5);
+          const barY = ((timeSec * 90) % h);
+          ctx.fillStyle = `rgba(255,255,255,${0.16 * amt})`;
+          ctx.fillRect(0, barY, w, 12);
+          break;
+        }
+        case 'scanlines':
+        case 'crt': {
+          ctx.fillStyle = `rgba(0,0,0,${(effectId === 'crt' ? 0.35 : 0.25) * amt})`;
+          for (let y = 0; y < h; y += 4) ctx.fillRect(0, y, w, 2);
+          if (effectId === 'crt') {
+            ctx.strokeStyle = `rgba(139,92,246,${0.4 * amt})`;
+            ctx.lineWidth = 8;
+            ctx.strokeRect(4, 4, w - 8, h - 8);
+          }
+          break;
+        }
+        case 'databend': {
+          const bands = 8;
+          for (let i = 0; i < bands; i++) {
+            const y = ((i * 37 + Math.floor(timeSec * 10) * 13) % 90) / 100 * h;
+            const bw = w * (0.3 + (i % 4) * 0.15);
+            const bx = ((i * 53) % 60) / 100 * w;
+            ctx.fillStyle = i % 2 === 0 ? `rgba(139,92,246,${0.45*amt})` : `rgba(16,185,129,${0.45*amt})`;
+            ctx.fillRect(bx, y, bw, 8);
+            ctx.drawImage(fxBuffer, bx, y, bw, 12, bx + 18 * amt, y, bw, 12);
+          }
+          break;
+        }
+        case 'signalnoise':
+        case 'filmgrain': {
+          const count = Math.floor((effectId === 'signalnoise' ? 900 : 450) * amt);
+          for (let i = 0; i < count; i++) {
+            const nx = Math.random() * w;
+            const ny = Math.random() * h;
+            ctx.fillStyle = i % 2 === 0 ? `rgba(255,255,255,${0.28 * amt})` : `rgba(0,0,0,${0.28 * amt})`;
+            ctx.fillRect(nx, ny, effectId === 'signalnoise' ? 3 : 1.8, 1.8);
+          }
+          break;
+        }
+        case 'blur': {
+          ctx.filter = `blur(${(12 * amt).toFixed(1)}px)`;
+          ctx.drawImage(ctx.canvas, 0, 0);
+          break;
+        }
+        case 'motionblur': {
+          ctx.globalAlpha = 0.28 * amt;
+          for (let i = -3; i <= 3; i++) {
+            if (i !== 0) ctx.drawImage(fxBuffer, i * 6 * amt, 0);
+          }
+          break;
+        }
+        case 'radialzoom': {
+          ctx.globalAlpha = 0.22 * amt;
+          for (let s = 1; s <= 3; s++) {
+            const sc = 1 + s * 0.04 * amt;
+            ctx.save();
+            ctx.translate(w/2, h/2);
+            ctx.scale(sc, sc);
+            ctx.drawImage(fxBuffer, -w/2, -h/2);
+            ctx.restore();
+          }
+          break;
+        }
+        case 'softfocus': {
+          ctx.globalAlpha = 0.45 * amt;
+          ctx.filter = `blur(${(7 * amt).toFixed(1)}px) brightness(115%)`;
+          ctx.drawImage(ctx.canvas, 0, 0);
+          break;
+        }
+        case 'tiltshift': {
+          ctx.filter = `blur(${(7 * amt).toFixed(1)}px)`;
+          ctx.drawImage(fxBuffer, 0, 0, w, h * 0.25, 0, 0, w, h * 0.25);
+          ctx.drawImage(fxBuffer, 0, h * 0.75, w, h * 0.25, 0, h * 0.75, w, h * 0.25);
+          break;
+        }
+        case 'neonedge': {
+          ctx.globalCompositeOperation = 'difference';
+          ctx.drawImage(fxBuffer, 2.5 * amt, 2.5 * amt);
+          ctx.globalCompositeOperation = 'screen';
+          ctx.fillStyle = `rgba(236,72,153,${0.45 * amt})`;
+          ctx.fillRect(0, 0, w, h);
+          break;
+        }
+        case 'cyberglow': {
+          ctx.globalCompositeOperation = 'screen';
+          const grad = ctx.createRadialGradient(w*0.5, h*0.5, 10, w*0.5, h*0.5, w*0.65);
+          grad.addColorStop(0, `rgba(139,92,246,${0.42*amt})`);
+          grad.addColorStop(1, `rgba(6,182,212,${0.32*amt})`);
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, 0, w, h);
+          break;
+        }
+        case 'lasergrid': {
+          ctx.strokeStyle = `rgba(236,72,153,${0.55 * amt})`;
+          ctx.lineWidth = 1.4;
+          const step = 36;
+          for (let x = 0; x < w; x += step) {
+            ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+          }
+          for (let y = (timeSec * 25) % step; y < h; y += step) {
+            ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+          }
+          break;
+        }
+        case 'electric': {
+          ctx.strokeStyle = `rgba(56,189,248,${0.85 * amt})`;
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          let lx = 0, ly = h * (0.3 + 0.4 * Math.abs(Math.sin(timeSec * 5)));
+          ctx.moveTo(lx, ly);
+          for (let i = 1; i <= 10; i++) {
+            lx = (w / 10) * i;
+            ly += (Math.sin(i * 17 + timeSec * 24) * 35 * amt);
+            ctx.lineTo(lx, ly);
+          }
+          ctx.stroke();
+          break;
+        }
+        case 'uvlight': {
+          ctx.globalCompositeOperation = 'color';
+          ctx.fillStyle = `rgba(109, 40, 217, ${0.75 * amt})`;
+          ctx.fillRect(0, 0, w, h);
+          break;
+        }
+        case 'synthwave': {
+          ctx.globalCompositeOperation = 'overlay';
+          const g = ctx.createLinearGradient(0, 0, 0, h);
+          g.addColorStop(0, `rgba(139,92,246,${0.7*amt})`);
+          g.addColorStop(1, `rgba(236,72,153,${0.7*amt})`);
+          ctx.fillStyle = g;
+          ctx.fillRect(0, 0, w, h);
+          break;
+        }
+        case 'pixelate':
+        case 'mosaic': {
+          const factor = Math.max(4, Math.floor((effectId === 'mosaic' ? 28 : 20) * amt));
+          const sw = Math.max(8, Math.floor(w / factor));
+          const sh = Math.max(8, Math.floor(h / factor));
+          const tmp = document.createElement('canvas');
+          tmp.width = sw; tmp.height = sh;
+          tmp.getContext('2d').drawImage(fxBuffer, 0, 0, sw, sh);
+          ctx.imageSmoothingEnabled = false;
+          ctx.clearRect(0, 0, w, h);
+          ctx.drawImage(tmp, 0, 0, w, h);
+          if (effectId === 'mosaic') {
+            ctx.strokeStyle = `rgba(0,0,0,${0.25 * amt})`;
+            ctx.lineWidth = 1;
+            const cw = w / sw, ch = h / sh;
+            for (let x = 0; x < w; x += cw) { ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,h); ctx.stroke(); }
+            for (let y = 0; y < h; y += ch) { ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(w,y); ctx.stroke(); }
+          }
+          break;
+        }
+        case 'sepiadust': {
+          ctx.fillStyle = `rgba(180, 120, 40, ${0.28 * amt})`;
+          ctx.fillRect(0, 0, w, h);
+          ctx.strokeStyle = `rgba(255,245,220,${0.25 * amt})`;
+          for (let i = 0; i < 6; i++) {
+            const x = ((i * 97 + timeSec * 40) % w);
+            ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x + 3, h); ctx.stroke();
+          }
+          break;
+        }
+        case 'projector': {
+          const flicker = 0.15 * Math.abs(Math.sin(timeSec * 28)) * amt;
+          ctx.fillStyle = `rgba(0,0,0,${flicker})`;
+          ctx.fillRect(0, 0, w, h);
+          ctx.strokeStyle = `rgba(0,0,0,${0.7 * amt})`;
+          ctx.lineWidth = 14 * amt;
+          ctx.strokeRect(0, 0, w, h);
+          break;
+        }
+        case 'letterbox': {
+          const barH = h * 0.13 * amt;
+          ctx.fillStyle = '#000';
+          ctx.fillRect(0, 0, w, barH);
+          ctx.fillRect(0, h - barH, w, barH);
+          break;
+        }
+        case 'zoompulse': {
+          const pulse = 1 + (0.14 * amt) * Math.abs(Math.sin(timeSec * 4));
+          ctx.translate(w / 2, h / 2);
+          ctx.scale(pulse, pulse);
+          ctx.drawImage(fxBuffer, -w / 2, -h / 2);
+          break;
+        }
+        case 'shake': {
+          const ox = Math.sin(timeSec * 36) * 12 * amt;
+          const oy = Math.cos(timeSec * 29) * 10 * amt;
+          ctx.drawImage(fxBuffer, ox, oy);
+          break;
+        }
+        case 'flare': {
+          ctx.globalCompositeOperation = 'screen';
+          const fx = w * (0.25 + 0.5 * Math.abs(Math.sin(timeSec * 0.6)));
+          const fy = h * 0.25;
+          const g = ctx.createRadialGradient(fx, fy, 4, fx, fy, w * 0.45);
+          g.addColorStop(0, `rgba(255, 250, 220, ${0.85 * amt})`);
+          g.addColorStop(0.3, `rgba(236, 72, 153, ${0.35 * amt})`);
+          g.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = g;
+          ctx.fillRect(0, 0, w, h);
+          break;
+        }
+        case 'tealorange': {
+          ctx.globalCompositeOperation = 'overlay';
+          const g = ctx.createLinearGradient(0, 0, w, h);
+          g.addColorStop(0, `rgba(13, 148, 136, ${0.65 * amt})`);
+          g.addColorStop(1, `rgba(249, 115, 22, ${0.65 * amt})`);
+          ctx.fillStyle = g;
+          ctx.fillRect(0, 0, w, h);
+          break;
+        }
+        case 'flash':
+        case 'disco': {
+          const speed = effectId === 'disco' ? 14 : 6;
+          const val = Math.pow(Math.max(0, Math.sin(timeSec * speed)), 4) * amt;
+          if (effectId === 'disco') {
+            const hue = (timeSec * 180) % 360;
+            ctx.fillStyle = `hsla(${hue}, 90%, 60%, ${0.42 * val})`;
+          } else {
+            ctx.fillStyle = `rgba(255,255,255,${0.7 * val})`;
+          }
+          ctx.fillRect(0, 0, w, h);
+          break;
+        }
+        case 'rainbow': {
+          ctx.globalCompositeOperation = 'screen';
+          const g = ctx.createLinearGradient(0, 0, w, h);
+          const shift = (timeSec * 0.25) % 1;
+          g.addColorStop(0, `hsla(${(shift*360)%360},90%,55%,${0.45*amt})`);
+          g.addColorStop(0.5, `hsla(${(shift*360+120)%360},90%,55%,${0.45*amt})`);
+          g.addColorStop(1, `hsla(${(shift*360+240)%360},90%,55%,${0.45*amt})`);
+          ctx.fillStyle = g;
+          ctx.fillRect(0, 0, w, h);
+          break;
+        }
+        case 'sparkle': {
+          const stars = Math.floor(24 * amt);
+          for (let i = 0; i < stars; i++) {
+            const sx = ((Math.sin(i * 45.2) * 0.5 + 0.5)) * w;
+            const sy = ((Math.cos(i * 78.9) * 0.5 + 0.5)) * h;
+            const sz = (3 + 7 * Math.abs(Math.sin(timeSec * 5 + i))) * amt;
+            ctx.fillStyle = `rgba(255,255,255,${0.85 * amt})`;
+            ctx.beginPath();
+            ctx.moveTo(sx - sz, sy); ctx.lineTo(sx + sz, sy);
+            ctx.moveTo(sx, sy - sz); ctx.lineTo(sx, sy + sz);
+            ctx.strokeStyle = `rgba(255,245,200,${0.9 * amt})`;
+            ctx.lineWidth = 2;
+            ctx.stroke();
+          }
+          break;
+        }
+        case 'confetti': {
+          const colors = ['#8B5CF6','#EC4899','#F59E0B','#10B981','#38BDF8'];
+          const count = Math.floor(42 * amt);
+          for (let i = 0; i < count; i++) {
+            const cx = ((i * 83 + Math.sin(timeSec * 2 + i) * 20) % w + w) % w;
+            const cy = ((i * 59 + timeSec * (60 + (i % 5) * 18)) % h);
+            ctx.fillStyle = colors[i % colors.length];
+            ctx.fillRect(cx, cy, 7, 4);
+          }
+          break;
+        }
+        case 'snow': {
+          const flakes = Math.floor(60 * amt);
+          ctx.fillStyle = `rgba(255,255,255,${0.85 * amt})`;
+          for (let i = 0; i < flakes; i++) {
+            const fx = ((i * 71 + Math.sin(timeSec + i) * 24) % w + w) % w;
+            const fy = ((i * 43 + timeSec * (45 + (i % 4) * 15)) % h);
+            ctx.beginPath();
+            ctx.arc(fx, fy, 1.5 + (i % 3), 0, Math.PI * 2);
+            ctx.fill();
+          }
+          break;
+        }
+        case 'rain': {
+          const drops = Math.floor(65 * amt);
+          ctx.strokeStyle = `rgba(186,230,253,${0.55 * amt})`;
+          ctx.lineWidth = 1.4;
+          for (let i = 0; i < drops; i++) {
+            const rx = ((i * 61) % w);
+            const ry = ((i * 89 + timeSec * 360) % h);
+            ctx.beginPath();
+            ctx.moveTo(rx, ry);
+            ctx.lineTo(rx - 4, ry + 18);
+            ctx.stroke();
+          }
+          break;
+        }
+        case 'sunbeams': {
+          ctx.globalCompositeOperation = 'screen';
+          for (let i = 0; i < 4; i++) {
+            const g = ctx.createLinearGradient(0, 0, w * (0.4 + i * 0.2), h);
+            g.addColorStop(0, `rgba(253,224,71,${0.25 * amt})`);
+            g.addColorStop(1, 'rgba(253,224,71,0)');
+            ctx.fillStyle = g;
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            ctx.lineTo(w * (0.2 + i * 0.22), h);
+            ctx.lineTo(w * (0.32 + i * 0.22), h);
+            ctx.closePath();
+            ctx.fill();
+          }
+          break;
+        }
+        case 'mist': {
+          const g = ctx.createLinearGradient(0, h * 0.4, 0, h);
+          g.addColorStop(0, 'rgba(255,255,255,0)');
+          g.addColorStop(1, `rgba(226,232,240,${0.65 * amt})`);
+          ctx.fillStyle = g;
+          ctx.fillRect(0, 0, w, h);
+          break;
+        }
+        case 'leaves': {
+          const count = Math.floor(22 * amt);
+          ctx.font = `${Math.max(12, Math.floor(w * 0.04))}px sans-serif`;
+          for (let i = 0; i < count; i++) {
+            const lx = ((i * 97 + Math.sin(timeSec * 1.6 + i) * 28) % w + w) % w;
+            const ly = ((i * 67 + timeSec * (35 + (i % 3) * 14)) % h);
+            ctx.fillText(i % 2 === 0 ? '🍂' : '🍁', lx, ly);
+          }
+          break;
+        }
+      }
+
+      ctx.restore();
+    }
+
+    /* ==========================================================================
+       4. EFFECTS LIBRARY UI & LIVE THUMBNAIL RENDERER
+       ========================================================================== */
+    const fxState = {
+      target: 'video', // 'video' | 'photo'
+      category: 'Trending',
+      videoEffect: 'none',
+      videoIntensity: 75,
+      photoEffect: 'none',
+      photoIntensity: 75
+    };
+
+    function initEffectsLibrary() {
+      const catWrap = $('effectCategoryTabs');
+      catWrap.innerHTML = EFFECT_CATEGORIES.map((cat, idx) =>
+        `<button class="subtab-btn ${idx === 0 ? 'active' : ''}" onclick="selectEffectCategory('${cat}', this)">${cat}</button>`
+      ).join('');
+
+      $('fxIntensitySlider').addEventListener('input', (e) => {
+        const val = Number(e.target.value);
+        $('fxIntensityVal').textContent = `${val}%`;
+        if (fxState.target === 'video') {
+          fxState.videoIntensity = val;
+        } else {
+          fxState.photoIntensity = val;
+          renderPhotoCanvas();
+        }
+      });
+
+      renderEffectsGrid();
+    }
+
+    function selectEffectCategory(cat, btn) {
+      fxState.category = cat;
+      $('effectCategoryTabs').querySelectorAll('.subtab-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      renderEffectsGrid();
+    }
+
+    function setEffectTarget(target) {
+      fxState.target = target;
+      $('fxTargetVideoBtn').classList.toggle('active', target === 'video');
+      $('fxTargetPhotoBtn').classList.toggle('active', target === 'photo');
+      syncActiveEffectBar();
+      renderEffectsGrid();
+    }
+
+    function syncActiveEffectBar() {
+      const effId = fxState.target === 'video' ? fxState.videoEffect : fxState.photoEffect;
+      const intensity = fxState.target === 'video' ? fxState.videoIntensity : fxState.photoIntensity;
+      const eff = EFFECTS.find(e => e.id === effId) || EFFECTS[0];
+      $('activeEffectIcon').textContent = eff.icon;
+      $('activeEffectName').textContent = eff.id === 'none' ? 'No Effect Applied' : `${eff.name} Active`;
+      $('activeEffectTargetLabel').textContent = `Target: ${fxState.target === 'video' ? 'Video Editor' : 'Photo Editor'}`;
+      $('fxIntensitySlider').value = intensity;
+      $('fxIntensityVal').textContent = `${intensity}%`;
+      $('removeEffectBtn').disabled = eff.id === 'none';
+    }
+
+    function applyEffectToTarget(effId) {
+      if (fxState.target === 'video') {
+        fxState.videoEffect = effId;
+      } else {
+        fxState.photoEffect = effId;
+        renderPhotoCanvas();
+      }
+      const eff = EFFECTS.find(e => e.id === effId);
+      syncActiveEffectBar();
+      renderEffectsGrid();
+      if (eff && eff.id !== 'none') {
+        showToast(`Applied "${eff.name}" to ${fxState.target}`, 'success');
+      }
+    }
+
+    function removeActiveEffect() {
+      applyEffectToTarget('none');
+      showToast('Effect removed', 'info');
+    }
+
+    function renderEffectsGrid() {
+      const list = fxState.category === 'Trending'
+        ? EFFECTS.filter(e => e.trending)
+        : EFFECTS.filter(e => e.cat === fxState.category);
+
+      const activeId = fxState.target === 'video' ? fxState.videoEffect : fxState.photoEffect;
+
+      $('effectsGrid').innerHTML = list.map(eff => `
+        <button class="effect-card ${activeId === eff.id ? 'active' : ''}" onclick="applyEffectToTarget('${eff.id}')">
+          <span class="effect-badge">${eff.cat}</span>
+          <canvas class="effect-preview-canvas" data-fx="${eff.id}" width="120" height="76"></canvas>
+          <div class="effect-meta">
+            <span>${eff.icon}</span>
+            <span>${eff.name}</span>
+          </div>
+        </button>
+      `).join('');
+
+      renderEffectsThumbnails();
+    }
+
+    function renderEffectsThumbnails() {
+      document.querySelectorAll('.effect-preview-canvas').forEach(canvas => {
+        const ctx = canvas.getContext('2d');
+        const w = canvas.width, h = canvas.height;
+        // Draw vibrant miniature sample scene on thumbnail
+        const grad = ctx.createLinearGradient(0, 0, w, h);
+        grad.addColorStop(0, '#312e81');
+        grad.addColorStop(0.5, '#8b5cf6');
+        grad.addColorStop(1, '#ec4899');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, w, h);
+
+        // Sample silhouette / mountain & sun
+        ctx.fillStyle = '#fde047';
+        ctx.beginPath(); ctx.arc(w * 0.72, h * 0.28, 10, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath();
+        ctx.moveTo(0, h); ctx.lineTo(w * 0.35, h * 0.42); ctx.lineTo(w * 0.65, h);
+        ctx.moveTo(w * 0.45, h); ctx.lineTo(w * 0.78, h * 0.5); ctx.lineTo(w, h);
+        ctx.fill();
+
+        applyCanvasEffect(ctx, w, h, canvas.dataset.fx, 80, 1.35);
+      });
+    }
+
+    /* ==========================================================================
+       5. PHOTO EDITOR ENGINE (SLIDERS, 24 FILTERS, CROP, TEXT, STICKERS, BRUSH, UNDO/REDO)
+       ========================================================================== */
+    const photoCanvas = $('photoCanvas');
+    const photoCtx = photoCanvas.getContext('2d', { willReadFrequently: true });
+
+    const PHOTO_SLIDER_DEFS = [
+      { key: 'brightness', label: 'Brightness', min: 20, max: 200, def: 100, unit: '%' },
+      { key: 'contrast', label: 'Contrast', min: 20, max: 200, def: 100, unit: '%' },
+      { key: 'saturation', label: 'Saturation', min: 0, max: 200, def: 100, unit: '%' },
+      { key: 'blur', label: 'Blur', min: 0, max: 20, def: 0, unit: 'px' },
+      { key: 'hue', label: 'Hue', min: -180, max: 180, def: 0, unit: '°' },
+      { key: 'sepia', label: 'Sepia', min: 0, max: 100, def: 0, unit: '%' },
+      { key: 'grayscale', label: 'Grayscale', min: 0, max: 100, def: 0, unit: '%' },
+      { key: 'vignette', label: 'Vignette', min: 0, max: 100, def: 0, unit: '%' },
+      { key: 'sharpness', label: 'Sharpness', min: 0, max: 100, def: 0, unit: '%' }
+    ];
+
+    const photoState = {
+      sourceImg: null,
+      adjustments: {},
+      filter: 'normal',
+      rotation: 0,
+      flipH: false,
+      flipV: false,
+      layers: [],   // { id, type: 'text'|'sticker', text, x, y, color, font, size } (x,y normalized 0..1)
+      strokes: [],  // { color, size, points: [{x,y}] } (normalized 0..1)
+      drawMode: false,
+      cropMode: false,
+      history: [],
+      historyIdx: -1
+    };
+
+    function resetAdjustmentsObj() {
+      const obj = {};
+      PHOTO_SLIDER_DEFS.forEach(d => obj[d.key] = d.def);
+      return obj;
+    }
+    photoState.adjustments = resetAdjustmentsObj();
+
+    function initPhotoEditor() {
+      // Render Adjustment Sliders
+      $('photoAdjustGrid').innerHTML = PHOTO_SLIDER_DEFS.map(d => `
+        <div class="slider-item">
+          <label>${d.label} <span id="pAdjVal-${d.key}">${d.def}${d.unit}</span></label>
+          <input type="range" id="pAdj-${d.key}" min="${d.min}" max="${d.max}" value="${d.def}" />
+        </div>
+      `).join('');
+
+      PHOTO_SLIDER_DEFS.forEach(d => {
+        const el = $(`pAdj-${d.key}`);
+        el.addEventListener('input', () => {
+          photoState.adjustments[d.key] = Number(el.value);
+          $(`pAdjVal-${d.key}`).textContent = `${el.value}${d.unit}`;
+          renderPhotoCanvas();
+        });
+        el.addEventListener('change', () => pushPhotoHistory());
+      });
+
+      // Render 24 Filters
+      $('photoFilterStrip').innerHTML = FILTERS.map(f => `
+        <button class="filter-chip ${f.id === 'normal' ? 'active' : ''}" data-pfilter="${f.id}" onclick="selectPhotoFilter('${f.id}')">
+          <div class="filter-thumb" style="background:${f.bg}">${f.icon}</div>
+          <span>${f.name}</span>
+        </button>
+      `).join('');
+
+      // Render Stickers
+      $('photoStickerGrid').innerHTML = STICKERS.map(st => `
+        <button class="sticker-btn" onclick="addPhotoSticker('${st}')">${st}</button>
+      `).join('');
+
+      $('stickerSizeSlider').addEventListener('input', (e) => {
+        $('stickerSizeVal').textContent = `${e.target.value}px`;
+      });
+
+      $('brushSize').addEventListener('input', (e) => {
+        $('brushSizeVal').textContent = `${e.target.value}px`;
+      });
+
+      // File Inputs
+      [$('photoInput'), $('photoInputAlt')].forEach(inp => {
+        inp.addEventListener('change', (e) => {
+          const file = e.target.files[0];
+          if (file) loadPhotoFile(file);
+          e.target.value = '';
+        });
+      });
+
+      setupPhotoCanvasInteractions();
+      setupCropInteractions();
+    }
+
+    function loadPhotoFile(file) {
+      if (!file.type.startsWith('image/')) {
+        showToast('Please select a valid image file.', 'error');
+        return;
+      }
+      setLoading(true, 'Loading photo...');
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          initLoadedPhoto(img);
+          setLoading(false);
+          showToast('Photo loaded!', 'success');
+        };
+        img.onerror = () => {
+          setLoading(false);
+          showToast('Could not decode image file.', 'error');
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    /* Generates crisp procedural sample artwork locally (zero external images) */
+    function loadSamplePhoto() {
+      const c = document.createElement('canvas');
+      c.width = 900; c.height = 600;
+      const g = c.getContext('2d');
+      const sky = g.createLinearGradient(0, 0, 900, 600);
+      sky.addColorStop(0, '#1e1b4b');
+      sky.addColorStop(0.55, '#8b5cf6');
+      sky.addColorStop(1, '#ec4899');
+      g.fillStyle = sky; g.fillRect(0, 0, 900, 600);
+      g.fillStyle = '#fde047'; g.beginPath(); g.arc(650, 170, 70, 0, Math.PI * 2); g.fill();
+      g.fillStyle = '#18181b';
+      g.beginPath(); g.moveTo(0, 600); g.lineTo(290, 290); g.lineTo(580, 600); g.fill();
+      g.fillStyle = '#09090b';
+      g.beginPath(); g.moveTo(360, 600); g.lineTo(680, 260); g.lineTo(900, 600); g.fill();
+
+      const img = new Image();
+      img.onload = () => {
+        initLoadedPhoto(img);
+        showToast('Sample artwork ready to edit!', 'success');
+      };
+      img.src = c.toDataURL();
+    }
+
+    function initLoadedPhoto(img) {
+      photoState.sourceImg = img;
+      photoState.adjustments = resetAdjustmentsObj();
+      photoState.filter = 'normal';
+      photoState.rotation = 0;
+      photoState.flipH = false;
+      photoState.flipV = false;
+      photoState.layers = [];
+      photoState.strokes = [];
+      photoState.history = [];
+      photoState.historyIdx = -1;
+      syncPhotoControlUIs();
+      $('photoEmptyState').classList.add('hidden');
+      photoCanvas.classList.remove('hidden');
+      pushPhotoHistory();
+      renderPhotoCanvas();
+      updateExportMeta();
+    }
+
+    function syncPhotoControlUIs() {
+      PHOTO_SLIDER_DEFS.forEach(d => {
+        $(`pAdj-${d.key}`).value = photoState.adjustments[d.key];
+        $(`pAdjVal-${d.key}`).textContent = `${photoState.adjustments[d.key]}${d.unit}`;
+      });
+      document.querySelectorAll('[data-pfilter]').forEach(b => {
+        b.classList.toggle('active', b.dataset.pfilter === photoState.filter);
+      });
+      renderPhotoLayerList();
+    }
+
+    function selectPhotoFilter(id) {
+      if (!photoState.sourceImg) return showToast('Upload a photo first.', 'warning');
+      photoState.filter = id;
+      syncPhotoControlUIs();
+      renderPhotoCanvas();
+      pushPhotoHistory();
+    }
+
+    function photoRotate(deg) {
+      if (!photoState.sourceImg) return showToast('Upload a photo first.', 'warning');
+      photoState.rotation = (photoState.rotation + deg + 360) % 360;
+      renderPhotoCanvas();
+      pushPhotoHistory();
+    }
+
+    function photoFlip(axis) {
+      if (!photoState.sourceImg) return showToast('Upload a photo first.', 'warning');
+      if (axis === 'h') photoState.flipH = !photoState.flipH;
+      else photoState.flipV = !photoState.flipV;
+      renderPhotoCanvas();
+      pushPhotoHistory();
+    }
+
+    function photoReset() {
+      if (!photoState.sourceImg) return;
+      photoState.adjustments = resetAdjustmentsObj();
+      photoState.filter = 'normal';
+      photoState.rotation = 0;
+      photoState.flipH = false;
+      photoState.flipV = false;
+      photoState.layers = [];
+      photoState.strokes = [];
+      fxState.photoEffect = 'none';
+      syncPhotoControlUIs();
+      syncActiveEffectBar();
+      renderPhotoCanvas();
+      pushPhotoHistory();
+      showToast('Photo reset to original', 'info');
+    }
+
+    /* Undo / Redo History */
+    function snapshotPhotoState() {
+      return JSON.stringify({
+        adjustments: photoState.adjustments,
+        filter: photoState.filter,
+        rotation: photoState.rotation,
+        flipH: photoState.flipH,
+        flipV: photoState.flipV,
+        layers: photoState.layers,
+        strokes: photoState.strokes,
+        imgSrc: photoState.sourceImg ? photoState.sourceImg.src : null
+      });
+    }
+
+    function pushPhotoHistory() {
+      const snap = snapshotPhotoState();
+      photoState.history = photoState.history.slice(0, photoState.historyIdx + 1);
+      photoState.history.push(snap);
+      if (photoState.history.length > 25) photoState.history.shift();
+      photoState.historyIdx = photoState.history.length - 1;
+      updateUndoRedoButtons();
+    }
+
+    function restorePhotoSnapshot(snapStr) {
+      const data = JSON.parse(snapStr);
+      photoState.adjustments = data.adjustments;
+      photoState.filter = data.filter;
+      photoState.rotation = data.rotation;
+      photoState.flipH = data.flipH;
+      photoState.flipV = data.flipV;
+      photoState.layers = data.layers;
+      photoState.strokes = data.strokes;
+      if (data.imgSrc && (!photoState.sourceImg || photoState.sourceImg.src !== data.imgSrc)) {
+        const img = new Image();
+        img.onload = () => { photoState.sourceImg = img; syncPhotoControlUIs(); renderPhotoCanvas(); };
+        img.src = data.imgSrc;
+      } else {
+        syncPhotoControlUIs();
+        renderPhotoCanvas();
+      }
+      updateUndoRedoButtons();
+    }
+
+    function photoUndo() {
+      if (photoState.historyIdx > 0) {
+        photoState.historyIdx--;
+        restorePhotoSnapshot(photoState.history[photoState.historyIdx]);
+      }
+    }
+
+    function photoRedo() {
+      if (photoState.historyIdx < photoState.history.length - 1) {
+        photoState.historyIdx++;
+        restorePhotoSnapshot(photoState.history[photoState.historyIdx]);
+      }
+    }
+
+    function updateUndoRedoButtons() {
+      $('photoUndoBtn').disabled = photoState.historyIdx <= 0;
+      $('photoRedoBtn').disabled = photoState.historyIdx >= photoState.history.length - 1;
+    }
+
+    /* Photo Text, Stickers & Brush */
+    function addPhotoText() {
+      if (!photoState.sourceImg) return showToast('Upload a photo first.', 'warning');
+      const text = $('pTextInput').value.trim();
+      if (!text) return showToast('Type some text first.', 'warning');
+      photoState.layers.push({
+        id: Date.now(),
+        type: 'text',
+        text,
+        x: 0.5,
+        y: 0.5,
+        color: $('pTextColor').value,
+        font: $('pTextFont').value,
+        size: Number($('pTextSize').value) || 42
+      });
+      $('pTextInput').value = '';
+      renderPhotoLayerList();
+      renderPhotoCanvas();
+      pushPhotoHistory();
+    }
+
+    function addPhotoSticker(emoji) {
+      if (!photoState.sourceImg) return showToast('Upload a photo first.', 'warning');
+      photoState.layers.push({
+        id: Date.now(),
+        type: 'sticker',
+        text: emoji,
+        x: 0.5,
+        y: 0.5,
+        size: Number($('stickerSizeSlider').value) || 56
+      });
+      renderPhotoLayerList();
+      renderPhotoCanvas();
+      pushPhotoHistory();
+    }
+
+    function removePhotoLayer(id) {
+      photoState.layers = photoState.layers.filter(l => l.id !== id);
+      renderPhotoLayerList();
+      renderPhotoCanvas();
+      pushPhotoHistory();
+    }
+
+    function renderPhotoLayerList() {
+      $('photoLayerList').innerHTML = photoState.layers.map(l => `
+        <div class="layer-item">
+          <span>${l.type === 'sticker' ? l.text + ' Sticker' : 'Aa "' + escapeHtml(l.text) + '"'}</span>
+          <button class="btn-danger" style="padding:4px 10px;" onclick="removePhotoLayer(${l.id})">Delete</button>
+        </div>
+      `).join('');
+    }
+
+    function toggleDrawMode() {
+      if (!photoState.sourceImg) return showToast('Upload a photo first.', 'warning');
+      photoState.drawMode = !photoState.drawMode;
+      $('drawModeBtn').textContent = photoState.drawMode ? '✓ Brush Active (Tap to Stop)' : '🖌️ Enable Brush';
+      $('drawModeBtn').className = photoState.drawMode ? 'btn-gradient btn-sm' : 'btn-secondary btn-sm';
+      photoCanvas.style.cursor = photoState.drawMode ? 'crosshair' : 'grab';
+    }
+
+    function clearBrushStrokes() {
+      photoState.strokes = [];
+      renderPhotoCanvas();
+      pushPhotoHistory();
+    }
+
+    /* Dragging Text/Stickers & Brush Drawing on Photo Canvas */
+    function setupPhotoCanvasInteractions() {
+      let draggingLayer = null;
+      let drawingStroke = null;
+
+      function getNormCoords(e) {
+        const rect = photoCanvas.getBoundingClientRect();
+        return {
+          x: Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width)),
+          y: Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height))
+        };
+      }
+
+      photoCanvas.addEventListener('pointerdown', (e) => {
+        if (!photoState.sourceImg || photoState.cropMode) return;
+        photoCanvas.setPointerCapture(e.pointerId);
+        const pos = getNormCoords(e);
+
+        if (photoState.drawMode) {
+          drawingStroke = {
+            color: $('brushColor').value,
+            size: Number($('brushSize').value),
+            points: [pos]
+          };
+          photoState.strokes.push(drawingStroke);
+          renderPhotoCanvas();
+          return;
+        }
+
+        // Hit-test topmost text/sticker layer within radius
+        for (let i = photoState.layers.length - 1; i >= 0; i--) {
+          const l = photoState.layers[i];
+          const dist = Math.hypot(pos.x - l.x, pos.y - l.y);
+          if (dist < 0.14) {
+            draggingLayer = l;
+            break;
+          }
+        }
+      });
+
+      photoCanvas.addEventListener('pointermove', (e) => {
+        if (!photoState.sourceImg) return;
+        const pos = getNormCoords(e);
+        if (drawingStroke) {
+          drawingStroke.points.push(pos);
+          renderPhotoCanvas();
+        } else if (draggingLayer) {
+          draggingLayer.x = pos.x;
+          draggingLayer.y = pos.y;
+          renderPhotoCanvas();
+        }
+      });
+
+      const endPointer = () => {
+        if (drawingStroke || draggingLayer) {
+          drawingStroke = null;
+          draggingLayer = null;
+          pushPhotoHistory();
+        }
+      };
+      photoCanvas.addEventListener('pointerup', endPointer);
+      photoCanvas.addEventListener('pointercancel', endPointer);
+    }
+
+    /* Interactive Crop Tool */
+    const cropBoxState = { x: 0.15, y: 0.15, w: 0.7, h: 0.7 };
+
+    function toggleCropMode() {
+      if (!photoState.sourceImg) return showToast('Upload a photo first.', 'warning');
+      photoState.cropMode = true;
+      photoState.drawMode = false;
+      cropBoxState.x = 0.15; cropBoxState.y = 0.15; cropBoxState.w = 0.7; cropBoxState.h = 0.7;
+      updateCropBoxUI();
+      $('cropOverlay').classList.add('active');
+      $('applyCropBtn').classList.remove('hidden');
+      $('cancelCropBtn').classList.remove('hidden');
+      $('toggleCropBtn').classList.add('hidden');
+    }
+
+    function cancelCrop() {
+      photoState.cropMode = false;
+      $('cropOverlay').classList.remove('active');
+      $('applyCropBtn').classList.add('hidden');
+      $('cancelCropBtn').classList.add('hidden');
+      $('toggleCropBtn').classList.remove('hidden');
+    }
+
+    function setCropPreset(aspect) {
+      if (!photoState.cropMode) toggleCropMode();
+      const cRatio = photoCanvas.width / photoCanvas.height;
+      let w = 0.7, h = (w * cRatio) / aspect;
+      if (h > 0.85) { h = 0.85; w = (h * aspect) / cRatio; }
+      cropBoxState.w = Math.min(0.95, w);
+      cropBoxState.h = Math.min(0.95, h);
+      cropBoxState.x = (1 - cropBoxState.w) / 2;
+      cropBoxState.y = (1 - cropBoxState.h) / 2;
+      updateCropBoxUI();
+    }
+
+    function updateCropBoxUI() {
+      const box = $('cropBox');
+      const rect = photoCanvas.getBoundingClientRect();
+      const stageRect = $('photoStage').getBoundingClientRect();
+      const offX = rect.left - stageRect.left;
+      const offY = rect.top - stageRect.top;
+      box.style.left = `${offX + cropBoxState.x * rect.width}px`;
+      box.style.top = `${offY + cropBoxState.y * rect.height}px`;
+      box.style.width = `${cropBoxState.w * rect.width}px`;
+      box.style.height = `${cropBoxState.h * rect.height}px`;
+    }
+
+    function setupCropInteractions() {
+      const box = $('cropBox');
+      const handle = $('cropHandle');
+      let mode = null;
+      let startX = 0, startY = 0, initBox = null;
+
+      box.addEventListener('pointerdown', (e) => {
+        e.stopPropagation();
+        mode = e.target === handle ? 'resize' : 'move';
+        startX = e.clientX; startY = e.clientY;
+        initBox = { ...cropBoxState };
+        box.setPointerCapture(e.pointerId);
+      });
+
+      box.addEventListener('pointermove', (e) => {
+        if (!mode) return;
+        const rect = photoCanvas.getBoundingClientRect();
+        const dx = (e.clientX - startX) / rect.width;
+        const dy = (e.clientY - startY) / rect.height;
+        if (mode === 'move') {
+          cropBoxState.x = Math.max(0, Math.min(1 - initBox.w, initBox.x + dx));
+          cropBoxState.y = Math.max(0, Math.min(1 - initBox.h, initBox.y + dy));
+        } else {
+          cropBoxState.w = Math.max(0.15, Math.min(1 - initBox.x, initBox.w + dx));
+          cropBoxState.h = Math.max(0.15, Math.min(1 - initBox.y, initBox.h + dy));
+        }
+        updateCropBoxUI();
+      });
+
+      box.addEventListener('pointerup', () => { mode = null; });
+    }
+
+    function applyCrop() {
+      if (!photoState.sourceImg) return;
+      renderPhotoCanvas();
+      const sx = Math.floor(cropBoxState.x * photoCanvas.width);
+      const sy = Math.floor(cropBoxState.y * photoCanvas.height);
+      const sw = Math.max(20, Math.floor(cropBoxState.w * photoCanvas.width));
+      const sh = Math.max(20, Math.floor(cropBoxState.h * photoCanvas.height));
+
+      // Bake current transformed base image before crop
+      const base = document.createElement('canvas');
+      base.width = photoCanvas.width; base.height = photoCanvas.height;
+      const bctx = base.getContext('2d');
+      bctx.translate(base.width / 2, base.height / 2);
+      bctx.rotate((photoState.rotation * Math.PI) / 180);
+      bctx.scale(photoState.flipH ? -1 : 1, photoState.flipV ? -1 : 1);
+      bctx.drawImage(photoState.sourceImg, -photoState.sourceImg.width / 2, -photoState.sourceImg.height / 2);
+
+      const cropped = document.createElement('canvas');
+      cropped.width = sw; cropped.height = sh;
+      cropped.getContext('2d').drawImage(base, sx, sy, sw, sh, 0, 0, sw, sh);
+
+      const newImg = new Image();
+      newImg.onload = () => {
+        photoState.sourceImg = newImg;
+        photoState.rotation = 0;
+        photoState.flipH = false;
+        photoState.flipV = false;
+        cancelCrop();
+        renderPhotoCanvas();
+        pushPhotoHistory();
+        showToast('Crop applied!', 'success');
+      };
+      newImg.src = cropped.toDataURL();
+    }
+
+    /* Photo Canvas Render Pipeline */
+    function renderPhotoCanvas() {
+      const img = photoState.sourceImg;
+      if (!img) return;
+
+      // Cap working canvas resolution to 1440px for fast responsive mobile performance
+      const maxDim = 1440;
+      let iw = img.width, ih = img.height;
+      if (iw > maxDim || ih > maxDim) {
+        const sc = maxDim / Math.max(iw, ih);
+        iw = Math.round(iw * sc);
+        ih = Math.round(ih * sc);
+      }
+
+      const rotated90 = photoState.rotation === 90 || photoState.rotation === 270;
+      const cw = rotated90 ? ih : iw;
+      const ch = rotated90 ? iw : ih;
+
+      if (photoCanvas.width !== cw || photoCanvas.height !== ch) {
+        photoCanvas.width = cw;
+        photoCanvas.height = ch;
+      }
+
+      const a = photoState.adjustments;
+      const preset = FILTERS.find(f => f.id === photoState.filter)?.css || '';
+      const filterStr = [
+        `brightness(${a.brightness}%)`,
+        `contrast(${a.contrast}%)`,
+        `saturate(${a.saturation}%)`,
+        `blur(${a.blur}px)`,
+        `hue-rotate(${a.hue}deg)`,
+        `sepia(${a.sepia}%)`,
+        `grayscale(${a.grayscale}%)`,
+        preset
+      ].filter(Boolean).join(' ');
+
+      photoCtx.save();
+      photoCtx.clearRect(0, 0, cw, ch);
+      photoCtx.filter = filterStr;
+      photoCtx.translate(cw / 2, ch / 2);
+      photoCtx.rotate((photoState.rotation * Math.PI) / 180);
+      photoCtx.scale(photoState.flipH ? -1 : 1, photoState.flipV ? -1 : 1);
+      photoCtx.drawImage(img, -iw / 2, -ih / 2, iw, ih);
+      photoCtx.restore();
+
+      // Sharpness convolution pass (only when > 0)
+      if (a.sharpness > 0) {
+        applySharpness(photoCtx, cw, ch, a.sharpness / 100);
+      }
+
+      // Vignette slider
+      if (a.vignette > 0) {
+        const vig = a.vignette / 100;
+        const grad = photoCtx.createRadialGradient(cw/2, ch/2, cw * 0.2, cw/2, ch/2, Math.max(cw, ch) * 0.72);
+        grad.addColorStop(0, 'rgba(0,0,0,0)');
+        grad.addColorStop(1, `rgba(0,0,0,${(vig * 0.85).toFixed(2)})`);
+        photoCtx.fillStyle = grad;
+        photoCtx.fillRect(0, 0, cw, ch);
+      }
+
+      // Effects Library FX
+      applyCanvasEffect(photoCtx, cw, ch, fxState.photoEffect, fxState.photoIntensity, 1.2);
+
+      // Brush Strokes
+      photoCtx.save();
+      photoCtx.lineCap = 'round';
+      photoCtx.lineJoin = 'round';
+      photoState.strokes.forEach(st => {
+        if (st.points.length < 2) return;
+        photoCtx.strokeStyle = st.color;
+        photoCtx.lineWidth = st.size * (cw / 500);
+        photoCtx.beginPath();
+        photoCtx.moveTo(st.points[0].x * cw, st.points[0].y * ch);
+        for (let i = 1; i < st.points.length; i++) {
+          photoCtx.lineTo(st.points[i].x * cw, st.points[i].y * ch);
+        }
+        photoCtx.stroke();
+      });
+      photoCtx.restore();
+
+      // Text & Sticker Layers
+      photoState.layers.forEach(l => {
+        photoCtx.save();
+        const px = l.x * cw;
+        const py = l.y * ch;
+        const scaleSize = l.size * (cw / 600);
+        photoCtx.textAlign = 'center';
+        photoCtx.textBaseline = 'middle';
+        if (l.type === 'sticker') {
+          photoCtx.font = `${scaleSize}px sans-serif`;
+          photoCtx.fillText(l.text, px, py);
+        } else {
+          photoCtx.font = `bold ${scaleSize}px ${l.font}`;
+          photoCtx.lineWidth = Math.max(2, scaleSize * 0.08);
+          photoCtx.strokeStyle = 'rgba(0,0,0,0.75)';
+          photoCtx.strokeText(l.text, px, py);
+          photoCtx.fillStyle = l.color;
+          photoCtx.fillText(l.text, px, py);
+        }
+        photoCtx.restore();
+      });
+    }
+
+    /* Fast 3x3 Sharpen Filter */
+    function applySharpness(ctx, w, h, amount) {
+      const imgData = ctx.getImageData(0, 0, w, h);
+      const src = new Uint8ClampedArray(imgData.data);
+      const dst = imgData.data;
+      const k = amount * 0.6;
+      for (let y = 1; y < h - 1; y++) {
+        for (let x = 1; x < w - 1; x++) {
+          const i = (y * w + x) * 4;
+          for (let c = 0; c < 3; c++) {
+            const center = src[i + c] * (1 + 4 * k);
+            const neighbors = (src[i - 4 + c] + src[i + 4 + c] + src[i - w * 4 + c] + src[i + w * 4 + c]) * k;
+            dst[i + c] = center - neighbors;
+          }
+        }
+      }
+      ctx.putImageData(imgData, 0, 0);
+    }
+
+    /* ==========================================================================
+       6. VIDEO EDITOR ENGINE (PLAYBACK, TRIM, SPEED, TIMED OVERLAYS, MUSIC, EXPORT)
+       ========================================================================== */
+    const videoEl = $('videoSource');
+    const musicEl = $('musicSource');
+    const videoCanvas = $('videoCanvas');
+    const videoCtx = videoCanvas.getContext('2d');
+
+    const videoState = {
+      loaded: false,
+      duration: 0,
+      trimStart: 0,
+      trimEnd: 0,
+      speed: 1,
+      volume: 1,
+      muted: false,
+      musicLoaded: false,
+      musicVolume: 0.6,
+      rotation: 0,
+      flipH: false,
+      flipV: false,
+      filter: 'normal',
+      overlays: [], // { id, type, text, x, y, color, font, start, end }
+      rafId: null,
+      exporting: false,
+      recorder: null
+    };
+
+    /* AudioContext Cache for safe Web Audio mixing without InvalidStateError */
+    const audioMix = {
+      ctx: null,
+      videoNode: null,
+      musicNode: null,
+      videoGain: null,
+      musicGain: null,
+      dest: null
+    };
+
+    function initVideoEditor() {
+      // Populate Video Filter Strip
+      $('videoFilterStrip').innerHTML = FILTERS.map(f => `
+        <button class="filter-chip ${f.id === 'normal' ? 'active' : ''}" data-vfilter="${f.id}" onclick="selectVideoFilter('${f.id}')">
+          <div class="filter-thumb" style="background:${f.bg}">${f.icon}</div>
+          <span>${f.name}</span>
+        </button>
+      `).join('');
+
+      // Populate Timed Stickers
+      $('videoStickerGrid').innerHTML = STICKERS.map(st => `
+        <button class="sticker-btn" onclick="addVideoSticker('${st}')">${st}</button>
+      `).join('');
+
+      [$('videoInput'), $('videoInputAlt')].forEach(inp => {
+        inp.addEventListener('change', (e) => {
+          const file = e.target.files[0];
+          if (file) loadVideoFile(file);
+          e.target.value = '';
+        });
+      });
+
+      $('musicInput').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (file) loadMusicFile(file);
+        e.target.value = '';
+      });
+
+      $('videoSeekBar').addEventListener('input', (e) => {
+        if (!videoState.loaded) return;
+        videoEl.currentTime = Number(e.target.value);
+        if (videoState.musicLoaded) musicEl.currentTime = videoEl.currentTime % (musicEl.duration || 1);
+        renderVideoFrame();
+      });
+
+      $('trimStartSlider').addEventListener('input', (e) => {
+        const val = Number(e.target.value);
+        videoState.trimStart = Math.min(val, Math.max(0, videoState.trimEnd - 0.3));
+        e.target.value = videoState.trimStart;
+        if (videoEl.currentTime < videoState.trimStart) videoEl.currentTime = videoState.trimStart;
+        updateTimelineUI();
+      });
+
+      $('trimEndSlider').addEventListener('input', (e) => {
+        const val = Number(e.target.value);
+        videoState.trimEnd = Math.max(val, Math.min(videoState.duration, videoState.trimStart + 0.3));
+        e.target.value = videoState.trimEnd;
+        updateTimelineUI();
+      });
+
+      $('videoVolSlider').addEventListener('input', (e) => {
+        videoState.volume = Number(e.target.value) / 100;
+        $('videoVolVal').textContent = `${e.target.value}%`;
+        videoEl.volume = videoState.muted ? 0 : videoState.volume;
+        if (audioMix.videoGain) audioMix.videoGain.gain.value = videoState.muted ? 0 : videoState.volume;
+      });
+
+      $('musicVolSlider').addEventListener('input', (e) => {
+        videoState.musicVolume = Number(e.target.value) / 100;
+        $('musicVolVal').textContent = `${e.target.value}%`;
+        musicEl.volume = videoState.musicVolume;
+        if (audioMix.musicGain) audioMix.musicGain.gain.value = videoState.musicVolume;
+      });
+
+      setupVideoOverlayDragging();
+    }
+
+    function loadVideoFile(file) {
+      if (!file.type.startsWith('video/')) {
+        showToast('Please upload a valid video file.', 'error');
+        return;
+      }
+      setLoading(true, 'Loading video...');
+      const url = URL.createObjectURL(file);
+      videoEl.src = url;
+      videoEl.onloadedmetadata = () => {
+        onVideoReady(file.name);
+        setLoading(false);
+        showToast('Video loaded into timeline!', 'success');
+      };
+      videoEl.onerror = () => {
+        setLoading(false);
+        showToast('Failed to load video format in this browser.', 'error');
+      };
+    }
+
+    /* Generates a 5-second procedural MP4/WebM demo clip locally for instant testing */
+    async function createDemoVideo() {
+      if (typeof MediaRecorder === 'undefined') {
+        showToast('MediaRecorder is unavailable in this browser. Please upload a video file.', 'error');
+        return;
+      }
+      setLoading(true, 'Generating 4s demo clip...');
+      const c = document.createElement('canvas');
+      c.width = 640; c.height = 360;
+      const ctx = c.getContext('2d');
+      const stream = c.captureStream(30);
+      const rec = new MediaRecorder(stream);
+      const chunks = [];
+      rec.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
+      rec.onstop = () => {
+        const blob = new Blob(chunks, { type: 'video/webm' });
+        videoEl.src = URL.createObjectURL(blob);
+        videoEl.onloadedmetadata = () => {
+          onVideoReady('Demo Clip');
+          setLoading(false);
+          showToast('Demo clip ready!', 'success');
+        };
+      };
+      rec.start();
+      let f = 0;
+      const timer = setInterval(() => {
+        const t = f / 30;
+        const g = ctx.createLinearGradient(0, 0, 640, 360);
+        g.addColorStop(0, `hsl(${(t*70)%360}, 75%, 32%)`);
+        g.addColorStop(1, `hsl(${(t*70+80)%360}, 85%, 52%)`);
+        ctx.fillStyle = g; ctx.fillRect(0, 0, 640, 360);
+        ctx.fillStyle = '#fff';
+        ctx.beginPath();
+        ctx.arc(320 + Math.sin(t * 3) * 140, 180 + Math.cos(t * 4) * 60, 42, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.font = 'bold 28px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('VELOCUT DEMO', 320, 188);
+        f++;
+        if (f >= 90) { // 3 seconds
+          clearInterval(timer);
+          rec.stop();
+        }
+      }, 33);
+    }
+
+    function onVideoReady(name) {
+      videoState.loaded = true;
+      videoState.duration = isFinite(videoEl.duration) && videoEl.duration > 0 ? videoEl.duration : 3.0;
+      videoState.trimStart = 0;
+      videoState.trimEnd = videoState.duration;
+      videoEl.currentTime = 0;
+
+      $('videoEmptyState').classList.add('hidden');
+      videoCanvas.classList.remove('hidden');
+      $('videoPlayBtn').disabled = false;
+      $('videoSeekBar').disabled = false;
+      $('videoMuteBtn').disabled = false;
+      $('trimStartSlider').disabled = false;
+      $('trimEndSlider').disabled = false;
+
+      $('videoSeekBar').max = videoState.duration;
+      $('trimStartSlider').max = videoState.duration;
+      $('trimEndSlider').max = videoState.duration;
+      $('trimStartSlider').value = 0;
+      $('trimEndSlider').value = videoState.duration;
+      $('vOverlayEnd').value = Math.min(5, videoState.duration).toFixed(1);
+
+      updateTimelineUI();
+      updateExportMeta();
+      setTimeout(() => renderVideoFrame(), 60);
+    }
+
+    function toggleVideoPlay() {
+      if (!videoState.loaded) return;
+      if (videoEl.paused) {
+        if (videoEl.currentTime < videoState.trimStart || videoEl.currentTime >= videoState.trimEnd) {
+          videoEl.currentTime = videoState.trimStart;
+        }
+        videoEl.playbackRate = videoState.speed;
+        videoEl.play();
+        if (videoState.musicLoaded) {
+          musicEl.volume = videoState.musicVolume;
+          musicEl.play().catch(() => {});
+        }
+        updatePlayIcon(true);
+        startVideoLoop();
+      } else {
+        pauseVideoPlayback();
+      }
+    }
+
+    function pauseVideoPlayback() {
+      videoEl.pause();
+      if (videoState.musicLoaded) musicEl.pause();
+      updatePlayIcon(false);
+      if (videoState.rafId) {
+        cancelAnimationFrame(videoState.rafId);
+        videoState.rafId = null;
+      }
+    }
+
+    function updatePlayIcon(playing) {
+      $('playIconSvg').innerHTML = playing
+        ? '<rect x="6" y="5" width="4" height="14" fill="#fff"/><rect x="14" y="5" width="4" height="14" fill="#fff"/>'
+        : '<polygon points="6 4 20 12 6 20 6 4" fill="#fff"/>';
+    }
+
+    function startVideoLoop() {
+      const tick = () => {
+        if (videoEl.paused || videoEl.ended) {
+          updatePlayIcon(false);
+          return;
+        }
+        if (videoEl.currentTime >= videoState.trimEnd && !videoState.exporting) {
+          videoEl.currentTime = videoState.trimStart;
+        }
+        renderVideoFrame();
+        videoState.rafId = requestAnimationFrame(tick);
+      };
+      videoState.rafId = requestAnimationFrame(tick);
+    }
+
+    function renderVideoFrame() {
+      if (!videoState.loaded) return;
+      const vw = videoEl.videoWidth || 640;
+      const vh = videoEl.videoHeight || 360;
+
+      // Cap live preview canvas size at 960px for smooth 30-60fps rendering
+      const maxDim = 960;
+      const sc = Math.max(vw, vh) > maxDim ? maxDim / Math.max(vw, vh) : 1;
+      const sw = Math.round(vw * sc);
+      const sh = Math.round(vh * sc);
+
+      const rotated90 = videoState.rotation === 90 || videoState.rotation === 270;
+      const cw = rotated90 ? sh : sw;
+      const ch = rotated90 ? sw : sh;
+
+      if (videoCanvas.width !== cw || videoCanvas.height !== ch) {
+        videoCanvas.width = cw;
+        videoCanvas.height = ch;
+      }
+
+      const preset = FILTERS.find(f => f.id === videoState.filter)?.css || '';
+      videoCtx.save();
+      videoCtx.clearRect(0, 0, cw, ch);
+      videoCtx.filter = preset || 'none';
+      videoCtx.translate(cw / 2, ch / 2);
+      videoCtx.rotate((videoState.rotation * Math.PI) / 180);
+      videoCtx.scale(videoState.flipH ? -1 : 1, videoState.flipV ? -1 : 1);
+      videoCtx.drawImage(videoEl, -sw / 2, -sh / 2, sw, sh);
+      videoCtx.restore();
+
+      const t = videoEl.currentTime;
+      applyCanvasEffect(videoCtx, cw, ch, fxState.videoEffect, fxState.videoIntensity, t);
+
+      // Timed Text & Stickers
+      videoState.overlays.forEach(o => {
+        if (t >= o.start && t <= o.end) {
+          videoCtx.save();
+          const px = o.x * cw;
+          const py = o.y * ch;
+          const fSize = Math.round(cw * 0.065);
+          videoCtx.textAlign = 'center';
+          videoCtx.textBaseline = 'middle';
+          if (o.type === 'sticker') {
+            videoCtx.font = `${Math.round(fSize * 1.4)}px sans-serif`;
+            videoCtx.fillText(o.text, px, py);
+          } else {
+            videoCtx.font = `bold ${fSize}px ${o.font}`;
+            videoCtx.lineWidth = Math.max(2, fSize * 0.1);
+            videoCtx.strokeStyle = 'rgba(0,0,0,0.8)';
+            videoCtx.strokeText(o.text, px, py);
+            videoCtx.fillStyle = o.color;
+            videoCtx.fillText(o.text, px, py);
+          }
+          videoCtx.restore();
+        }
+      });
+
+      // Update Seek & Playhead UI
+      $('videoSeekBar').value = t;
+      $('videoTimeLabel').textContent = `${formatTime(t)} / ${formatTime(videoState.duration)}`;
+      const pct = videoState.duration > 0 ? (t / videoState.duration) * 100 : 0;
+      $('timelinePlayhead').style.left = `${Math.min(100, Math.max(0, pct))}%`;
+    }
+
+    function updateTimelineUI() {
+      const d = videoState.duration || 1;
+      const startPct = (videoState.trimStart / d) * 100;
+      const endPct = (videoState.trimEnd / d) * 100;
+      $('timelineTrimRange').style.left = `${startPct}%`;
+      $('timelineTrimRange').style.width = `${Math.max(1, endPct - startPct)}%`;
+      $('trimStartVal').textContent = `${videoState.trimStart.toFixed(1)}s`;
+      $('trimEndVal').textContent = `${videoState.trimEnd.toFixed(1)}s`;
+      $('trimSummaryLabel').textContent = `${videoState.trimStart.toFixed(1)}s – ${videoState.trimEnd.toFixed(1)}s`;
+    }
+
+    function setVideoSpeed(spd) {
+      videoState.speed = spd;
+      videoEl.playbackRate = spd;
+      $('speedReadout').textContent = `${spd}x`;
+      $('speedPills').querySelectorAll('.pill-btn').forEach(b => {
+        b.classList.toggle('active', b.textContent === `${spd}x`);
+      });
+    }
+
+    function toggleVideoMute() {
+      videoState.muted = !videoState.muted;
+      videoEl.muted = videoState.muted;
+      $('videoMuteBtn').textContent = videoState.muted ? '🔇' : '🔊';
+      if (audioMix.videoGain) audioMix.videoGain.gain.value = videoState.muted ? 0 : videoState.volume;
+    }
+
+    function rotateVideo(deg) {
+      if (!videoState.loaded) return showToast('Upload a video first.', 'warning');
+      videoState.rotation = (videoState.rotation + deg + 360) % 360;
+      renderVideoFrame();
+    }
+
+    function flipVideo(axis) {
+      if (!videoState.loaded) return showToast('Upload a video first.', 'warning');
+      if (axis === 'h') videoState.flipH = !videoState.flipH;
+      else videoState.flipV = !videoState.flipV;
+      renderVideoFrame();
+    }
+
+    function resetVideoTransforms() {
+      videoState.rotation = 0;
+      videoState.flipH = false;
+      videoState.flipV = false;
+      setVideoSpeed(1);
+      renderVideoFrame();
+    }
+
+    function selectVideoFilter(id) {
+      videoState.filter = id;
+      document.querySelectorAll('[data-vfilter]').forEach(b => b.classList.toggle('active', b.dataset.vfilter === id));
+      renderVideoFrame();
+    }
+
+    /* Timed Overlays for Video */
+    function addVideoTextOverlay() {
+      if (!videoState.loaded) return showToast('Upload a video first.', 'warning');
+      const text = $('vTextInput').value.trim();
+      if (!text) return showToast('Enter caption text first.', 'warning');
+      const start = Math.max(0, Number($('vOverlayStart').value) || 0);
+      const end = Math.max(start + 0.5, Number($('vOverlayEnd').value) || videoState.duration);
+      videoState.overlays.push({
+        id: Date.now(), type: 'text', text, x: 0.5, y: 0.8,
+        color: $('vTextColor').value, font: $('vTextFont').value, start, end
+      });
+      $('vTextInput').value = '';
+      renderVideoOverlayList();
+      renderVideoFrame();
+      showToast('Timed caption added!', 'success');
+    }
+
+    function addVideoSticker(emoji) {
+      if (!videoState.loaded) return showToast('Upload a video first.', 'warning');
+      const start = Math.max(0, Number($('vOverlayStart').value) || 0);
+      const end = Math.max(start + 0.5, Number($('vOverlayEnd').value) || videoState.duration);
+      videoState.overlays.push({
+        id: Date.now(), type: 'sticker', text: emoji, x: 0.5, y: 0.5, start, end
+      });
+      renderVideoOverlayList();
+      renderVideoFrame();
+    }
+
+    function removeVideoOverlay(id) {
+      videoState.overlays = videoState.overlays.filter(o => o.id !== id);
+      renderVideoOverlayList();
+      renderVideoFrame();
+    }
+
+    function renderVideoOverlayList() {
+      $('videoOverlayList').innerHTML = videoState.overlays.map(o => `
+        <div class="layer-item">
+          <span>${o.type === 'sticker' ? o.text : 'Aa "' + escapeHtml(o.text) + '"'} <small style="color:var(--text-muted)">(${o.start}s–${o.end}s)</small></span>
+          <button class="btn-danger" style="padding:4px 10px;" onclick="removeVideoOverlay(${o.id})">Delete</button>
+        </div>
+      `).join('');
+    }
+
+    function setupVideoOverlayDragging() {
+      let dragging = null;
+      function getNorm(e) {
+        const rect = videoCanvas.getBoundingClientRect();
+        return {
+          x: Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width)),
+          y: Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height))
+        };
+      }
+      videoCanvas.addEventListener('pointerdown', (e) => {
+        if (!videoState.loaded) return;
+        const pos = getNorm(e);
+        const t = videoEl.currentTime;
+        for (let i = videoState.overlays.length - 1; i >= 0; i--) {
+          const o = videoState.overlays[i];
+          if (t >= o.start && t <= o.end && Math.hypot(pos.x - o.x, pos.y - o.y) < 0.16) {
+            dragging = o;
+            videoCanvas.setPointerCapture(e.pointerId);
+            break;
+          }
+        }
+      });
+      videoCanvas.addEventListener('pointermove', (e) => {
+        if (!dragging) return;
+        const pos = getNorm(e);
+        dragging.x = pos.x; dragging.y = pos.y;
+        renderVideoFrame();
+      });
+      videoCanvas.addEventListener('pointerup', () => { dragging = null; });
+    }
+
+    /* Background Music */
+    function loadMusicFile(file) {
+      if (!file.type.startsWith('audio/')) {
+        showToast('Please select a valid audio file.', 'error');
+        return;
+      }
+      musicEl.src = URL.createObjectURL(file);
+      musicEl.volume = videoState.musicVolume;
+      videoState.musicLoaded = true;
+      $('musicFileName').textContent = file.name;
+      $('removeMusicBtn').classList.remove('hidden');
+      showToast('Background music added!', 'success');
+    }
+
+    function removeMusic() {
+      musicEl.pause();
+      musicEl.src = '';
+      videoState.musicLoaded = false;
+      $('musicFileName').textContent = 'No music loaded';
+      $('removeMusicBtn').classList.add('hidden');
+      showToast('Background music removed', 'info');
+    }
+
+    /* ==========================================================================
+       7. EXPORT ENGINE (PNG/JPG FOR PHOTO & MEDIARECORDER FOR VIDEO)
+       ========================================================================== */
+    $('jpgQualitySlider').addEventListener('input', (e) => {
+      $('jpgQualityVal').textContent = `${e.target.value}%`;
+    });
+
+    function updateExportMeta() {
+      if (videoState.loaded) {
+        const dur = Math.max(0.1, (videoState.trimEnd - videoState.trimStart) / videoState.speed);
+        $('exportVideoMeta').textContent = `Ready: ${dur.toFixed(1)}s trimmed clip · Speed ${videoState.speed}x · Effect: ${fxState.videoEffect}`;
+      } else {
+        $('exportVideoMeta').textContent = 'Load a video in the Video Editor to enable export.';
+      }
+
+      if (photoState.sourceImg) {
+        $('exportPhotoMeta').textContent = `Ready: ${photoCanvas.width}×${photoCanvas.height}px · Filter: ${photoState.filter}`;
+      } else {
+        $('exportPhotoMeta').textContent = 'Load a photo in the Photo Editor to download.';
+      }
+    }
+
+    function downloadPhoto() {
+      if (!photoState.sourceImg) {
+        showToast('Please upload a photo in the Photo Editor first.', 'warning');
+        navigateTo('photo');
+        return;
+      }
+      renderPhotoCanvas();
+      const mime = $('photoExportFormat').value;
+      const ext = mime === 'image/jpeg' ? 'jpg' : 'png';
+      const quality = Number($('jpgQualitySlider').value) / 100;
+      const dataUrl = photoCanvas.toDataURL(mime, quality);
+      triggerDownload(dataUrl, `velocut-photo-${Date.now()}.${ext}`);
+      showToast(`Photo downloaded as ${ext.toUpperCase()}!`, 'success');
+    }
+
+    function getSupportedVideoMime(pref) {
+      const candidates = pref === 'webm-vp9'
+        ? ['video/webm;codecs=vp9,opus', 'video/webm']
+        : pref === 'webm-vp8'
+          ? ['video/webm;codecs=vp8,opus', 'video/webm']
+          : ['video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm'];
+      return candidates.find(m => typeof MediaRecorder !== 'undefined' && MediaRecorder.isTypeSupported(m)) || '';
+    }
+
+    function ensureAudioRouting() {
+      if (!audioMix.ctx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        audioMix.ctx = new AC();
+        audioMix.dest = audioMix.ctx.createMediaStreamDestination();
+        audioMix.videoNode = audioMix.ctx.createMediaElementSource(videoEl);
+        audioMix.musicNode = audioMix.ctx.createMediaElementSource(musicEl);
+        audioMix.videoGain = audioMix.ctx.createGain();
+        audioMix.musicGain = audioMix.ctx.createGain();
+
+        audioMix.videoNode.connect(audioMix.videoGain);
+        audioMix.musicNode.connect(audioMix.musicGain);
+
+        audioMix.videoGain.connect(audioMix.ctx.destination);
+        audioMix.musicGain.connect(audioMix.ctx.destination);
+        audioMix.videoGain.connect(audioMix.dest);
+        audioMix.musicGain.connect(audioMix.dest);
+      }
+      if (audioMix.ctx.state === 'suspended') audioMix.ctx.resume();
+      audioMix.videoGain.gain.value = videoState.muted ? 0 : videoState.volume;
+      audioMix.musicGain.gain.value = videoState.musicLoaded ? videoState.musicVolume : 0;
+      return audioMix.dest.stream;
+    }
+
+    function startVideoExport() {
+      if (!videoState.loaded) {
+        showToast('Upload a video in the Video Editor first.', 'warning');
+        navigateTo('video');
+        return;
+      }
+      if (typeof MediaRecorder === 'undefined' || !videoCanvas.captureStream) {
+        showToast('Your browser does not support MediaRecorder canvas export.', 'error');
+        return;
+      }
+
+      pauseVideoPlayback();
+      const mimeType = getSupportedVideoMime($('videoExportFormat').value);
+      const ext = mimeType.includes('mp4') ? 'mp4' : 'webm';
+      const bitrate = Number($('videoExportBitrate').value) || 5000000;
+
+      const canvasStream = videoCanvas.captureStream(30);
+      const audioStream = ensureAudioRouting();
+      const tracks = [...canvasStream.getVideoTracks()];
+      if (audioStream) tracks.push(...audioStream.getAudioTracks());
+      const combinedStream = new MediaStream(tracks);
+
+      let recorder;
+      try {
+        recorder = new MediaRecorder(combinedStream, mimeType ? { mimeType, videoBitsPerSecond: bitrate } : { videoBitsPerSecond: bitrate });
+      } catch (err) {
+        showToast('Could not start video recorder: ' + err.message, 'error');
+        return;
+      }
+
+      videoState.exporting = true;
+      videoState.recorder = recorder;
+      const chunks = [];
+      recorder.ondataavailable = e => { if (e.data && e.data.size > 0) chunks.push(e.data); };
+
+      recorder.onstop = () => {
+        videoState.exporting = false;
+        pauseVideoPlayback();
+        $('exportVideoBtn').disabled = false;
+        $('cancelVideoExportBtn').classList.add('hidden');
+        if (chunks.length > 0 && !recorder._cancelled) {
+          const blob = new Blob(chunks, { type: mimeType || 'video/webm' });
+          const url = URL.createObjectURL(blob);
+          triggerDownload(url, `velocut-video-${Date.now()}.${ext}`);
+          $('exportStatusText').textContent = 'Export complete!';
+          $('exportPercentText').textContent = '100%';
+          $('exportProgressFill').style.width = '100%';
+          showToast(`Video exported as .${ext}!`, 'success');
+        } else {
+          $('videoExportProgressWrap').classList.add('hidden');
+        }
+      };
+
+      $('exportVideoBtn').disabled = true;
+      $('cancelVideoExportBtn').classList.remove('hidden');
+      $('videoExportProgressWrap').classList.remove('hidden');
+      $('exportProgressFill').style.width = '0%';
+      $('exportPercentText').textContent = '0%';
+      $('exportStatusText').textContent = 'Rendering trimmed video...';
+
+      videoEl.currentTime = videoState.trimStart;
+      videoEl.playbackRate = videoState.speed;
+      if (videoState.musicLoaded) {
+        musicEl.currentTime = 0;
+        musicEl.play().catch(() => {});
+      }
+
+      recorder.start(250);
+      videoEl.play();
+
+      const totalTrim = Math.max(0.1, videoState.trimEnd - videoState.trimStart);
+      const exportTick = () => {
+        if (!videoState.exporting) return;
+        renderVideoFrame();
+        const prog = Math.min(100, Math.max(0, ((videoEl.currentTime - videoState.trimStart) / totalTrim) * 100));
+        $('exportProgressFill').style.width = `${prog.toFixed(0)}%`;
+        $('exportPercentText').textContent = `${prog.toFixed(0)}%`;
+
+        if (videoEl.currentTime >= videoState.trimEnd || videoEl.ended) {
+          if (recorder.state === 'recording') recorder.stop();
+          return;
+        }
+        requestAnimationFrame(exportTick);
+      };
+      requestAnimationFrame(exportTick);
+    }
+
+    function cancelVideoExport() {
+      if (videoState.recorder && videoState.recorder.state === 'recording') {
+        videoState.recorder._cancelled = true;
+        videoState.exporting = false;
+        videoState.recorder.stop();
+        showToast('Video export cancelled.', 'warning');
+      }
+    }
+
+    function triggerDownload(url, filename) {
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    }
+
+    /* ==========================================================================
+       8. BOOTSTRAP APPLICATION
+       ========================================================================== */
+    initEffectsLibrary();
+    initPhotoEditor();
+    initVideoEditor();
+  </script>
+</body>
+</html>
